@@ -1,0 +1,56 @@
+======================================================
+======================================================
+
+=== HEADER ===
+  magic   = 0000407 (0x0107)
+  type    = executable
+  a_text  =     1 words  (2 bytes)
+  a_data  =     0 words  (0 bytes)
+  a_bss   =    15 words  (30 bytes)
+  a_syms  =    16 words  (32 bytes, 4 symbols)
+  a_entry = 0000000 (0x0000)
+  a_zp    =     0 words
+  a_flag  =     0  (reloc present)
+
+=== MEMORY LAYOUT ===
+  TEXT:  0000000 - 0000000  (1 words)
+  DATA:  0000001 - 0000001  (0 words)
+  BSS:   0000001 - 0000017  (15 words)
+
+=== FILE LAYOUT ===
+  header:          0x0000  (16 bytes)
+  text segment:    0x0010  (1 words, 2 bytes)
+  data segment:    0x0012  (0 words, 0 bytes)
+  text relocation: 0x0012  (1 words)
+  data relocation: 0x0014  (0 words)
+  symbol table:    0x0014  (4 symbols)
+  string table:    0x0034  (30 bytes)
+
+=== SYMBOL TABLE (4 symbols) ===
+  Idx   Value     Type      TypeName    Name
+  ---   -----     ----      --------    ----
+  0     0000052   0x0001   ABS         CONST
+  1     0000000   0x0022   TEXT|EXT    main
+  2     0000001   0x0004   BSS         buffer
+  3     0000013   0x0004   BSS         scratch
+
+=== RELOCATION INFORMATION ===
+  Text relocations (1 words):
+    (no relocatable words)
+  Data relocations (0 words):
+    (none)
+
+=== STRING TABLE (30 bytes) ===
+  [   4] "CONST"
+  [  10] "main"
+  [  15] "buffer"
+  [  22] "scratch"
+
+=== SECTION DUMP ===
+  TEXT section: 1 words
+  main:
+    000000  000052  002A  |.*|
+  DATA section: 0 words
+    (empty)
+  BSS: 15 words (uninitialized, zero-filled)
+
