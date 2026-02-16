@@ -126,5 +126,6 @@ delay_reload(void)
 		wp = wp->next;
 		free(owp);
 	}
+	wpole = wlast = NULL;
 	delay_callme = delay_waiting = 0;
 }

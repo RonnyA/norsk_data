@@ -96,6 +96,8 @@ owrite()
 	for (i = 0; i < segcnt; i++) {
 		if ((seg = getseg(i)) == NULL)
 			continue;
+		if (i == SEG_BSS)
+			continue;	/* BSS has no data output */
 		for (sub = seg->sub; sub; sub = sub->next) {
 			cursub = sub;
 #ifdef MD_WORD_ADDR

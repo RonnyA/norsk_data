@@ -224,7 +224,7 @@ skparg(void)
 		error("skip: missing conditional");
 	if ((n = nextch()) != '0') {
 		tok_unput(n);
-		w |= ropdreg();
+		w |= ropsreg();
 	}
 	return w;
 }
@@ -448,8 +448,13 @@ p2_instr(struct insn *in)
 			/* FALLTHROUGH */
 		case EVT_ABS:
 			val = (int16_t)ev->val;
-			if (val < -128 || val > 127)
-				error("expr value out of bounds");
+			if (in->class == A_OFF) {
+				if (val < -128 || val > 255)
+					error("expr value out of bounds");
+			} else {
+				if (val < -128 || val > 127)
+					error("expr value out of bounds");
+			}
 			break;
 		case EVT_SEG:
 			/* segment defined */

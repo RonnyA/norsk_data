@@ -182,7 +182,7 @@ next_symbol()
 		memcpy(symary, osymary, symp * sizeof(struct symbol *));
 	}
 	if (symary[symp] == NULL)
-		symary[symp] = xmalloc(sizeof(struct symbol) * SYMCHSZ);
+		symary[symp] = xcmalloc(sizeof(struct symbol) * SYMCHSZ);
 	return &symary[symp][symn];
 }
 

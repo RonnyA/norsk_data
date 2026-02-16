@@ -238,7 +238,7 @@ new_mchunk(struct mchunk *mch)
 	if (mch->spos == SYMCHSZ) {
 		if (++mch->lpos == mch->nlinks) { /* Expand pointers */
 			if ((mch->link = realloc(mch->link,
-			    (mch->nlinks += 10))) == NULL)
+			    (mch->nlinks += 10) * sizeof(void *))) == NULL)
 				err(1, "realloc");
 		}
 		mch->spos = 0;

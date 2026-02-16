@@ -172,10 +172,14 @@ aoutsetup()
 		if (sp->sub == NULL)
 			continue;
 		if (sp->sub->segnum == SEG_TEXT ||
-		    sp->sub->segnum == SEG_DATA)
+		    sp->sub->segnum == SEG_DATA ||
+		    sp->sub->segnum == SEG_BSS)
 			sp->val += ZSEGSZ;
-		if (sp->sub->segnum == SEG_DATA)
+		if (sp->sub->segnum == SEG_DATA ||
+		    sp->sub->segnum == SEG_BSS)
 			sp->val += tseg->size;
+		if (sp->sub->segnum == SEG_BSS)
+			sp->val += dseg->size;
 	}
 }
 
@@ -263,7 +267,7 @@ aoutwsym()
 			}
 			ws = S_SDI(sp) | (sp->hhdr.val << 8);
 		}
-		ow4byte(strpos);
+		ow4byte((strboff - off_str) + strpos);
 		if (sp->flsdi & SYM_DEFINED) {
 			ws = N_ABS;
 			if (sp->sub) {

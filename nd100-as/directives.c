@@ -39,7 +39,7 @@ static void incdot(int type);
 #endif
 
 /* classes of directives */
-enum { DOTTDB, DOTBWLQ, DOTIDN, DOTGLOBL, DOTFILL, DOTEE,
+enum { DOTTDB, DOTBWLQ, DOTIDN, DOTGLOBL, DOTLOCAL, DOTFILL, DOTEE,
 	DOTALIGN, DOTASCII, DOTSTABS };
 
 /* dir-specific defines */ 
@@ -74,6 +74,7 @@ struct direc direc[] = {
 	{ HDRNAM(".align"), DOTEE, EE_ALIGN, },
 
 	{ HDRNAM(".globl"), DOTGLOBL, 0 },
+	{ HDRNAM(".local"), DOTLOCAL, 0 },
 	{ HDRNAM(".fill"), DOTFILL, 0 },
 	{ HDRNAM(".ascii"), DOTASCII, 0 },
 	{ HDRNAM(".asciz"), DOTASCII, ASCIZ },
@@ -123,6 +124,11 @@ p1_direc(struct direc *d)
 		sp->flsdi |= SYM_GLOBAL;
 		break;
 
+	case DOTLOCAL:
+		sp = (void *)readsym();
+		sp->flsdi &= ~SYM_GLOBAL;
+		break;
+
 	case DOTSTABS:
 		tmpwri(h->num);
 		c = NULL;
@@ -166,6 +172,33 @@ p1_direc(struct direc *d)
 				error("symbol redefined");
 			sp->flsdi |= SYM_DEFINED;
 			sp->val = absval(expcopy(e));
+		} else if (d->type == IDN_COMM || d->type == IDN_LCOMM) {
+			struct seg *bseg;
+			struct subseg *bsub;
+
+			sp = (void *)h2;
+			n = absval(expcopy(e));
+
+			/* find or create BSS subseg 0 */
+			bseg = getseg(SEG_BSS);
+			for (bsub = bseg->sub; bsub; bsub = bsub->next)
+				if (bsub->subnum == 0)
+					break;
+			if (bsub == NULL) {
+				bsub = xcmalloc(sizeof(struct subseg));
+				bsub->subnum = 0;
+				bsub->segnum = SEG_BSS;
+				bsub->next = bseg->sub;
+				bseg->sub = bsub;
+			}
+
+			sp->flsdi |= SYM_DEFINED;
+			sp->sub = bsub;
+			sp->val = bsub->dot;
+			bsub->dot += n;
+
+			if (d->type == IDN_LCOMM)
+				sp->flsdi &= ~SYM_GLOBAL;
 		}
 		p1_wrexpr(e);
 		break;
@@ -224,11 +257,14 @@ p2_direc(struct direc *d)
 		break;
 
 	case DOTIDN:
-		if (d->class == IDN_SET) {
+		if (d->type == IDN_SET) {
 			sp = (void *)symget(tmprd());
 			sp->val = absval(p2_rdexpr());
-		} else
-			error("p2_direc: DOTIDN");
+		} else {
+			/* .comm/.lcomm - skip temp data */
+			(void)tmprd();
+			(void)p2_rdexpr();
+		}
 		break;
 
 	case DOTSTABS:
