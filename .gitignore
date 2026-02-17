@@ -1,0 +1,56 @@
+# Build artifacts
+*.o
+*.a
+*.so
+*.dylib
+*.dll
+
+# Executables
+*.exe
+*.out
+as
+nd100-as
+
+# Linker and map files
+*.map
+*.ld
+
+# Compiler/assembler generated
+*.d
+*.s
+*.i
+
+# Flex/Bison generated files
+lex.yy.c
+y.tab.c
+y.tab.h
+
+# Object files and intermediate
+*.obj
+
+# IDE and Editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+*.sublime-project
+*.sublime-workspace
+
+# OS specific
+.DS_Store
+Thumbs.db
+.windows-build-helper
+
+# Temporary files
+*.tmp
+*.bak
+*.orig
+core
+vgcore.*
+
+# Test artifacts
+tests/output/
+tests/*.actual
+*.core
