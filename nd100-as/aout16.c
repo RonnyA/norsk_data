@@ -212,7 +212,7 @@ wrtreloc(struct subseg *sub)
 	r = sub->rmch ? get_mchunk(sub->rmch, nextmch++) : 0;
 	for (i = 0; i < sub->size; i++) {
 		rw = 0;
-		if (r && r->addr == i) {
+		if (r && r->addr == (i + sub->suboff)) {
 			rw = relwrd(r);
 			r = get_mchunk(sub->rmch, nextmch++);
 		}

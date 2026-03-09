@@ -1,0 +1,53 @@
+======================================================
+======================================================
+
+=== HEADER ===
+  magic   = 0000407 (0x0107)
+  type    = object (relocatable)
+  a_text  =     0 words  (0 bytes)
+  a_data  =     2 words  (4 bytes)
+  a_bss   =     0 words  (0 bytes)
+  a_syms  =     8 words  (16 bytes, 2 symbols)
+  a_entry = 0000000 (0x0000)
+  a_zp    =     0 words
+  a_flag  =     0  (reloc present)
+
+=== MEMORY LAYOUT ===
+  TEXT:  0000000 - 0000000  (0 words)
+  DATA:  0000000 - 0000001  (2 words)
+
+=== FILE LAYOUT ===
+  header:          0x0000  (16 bytes)
+  text segment:    0x0010  (0 words, 0 bytes)
+  data segment:    0x0010  (2 words, 4 bytes)
+  text relocation: 0x0014  (0 words)
+  data relocation: 0x0014  (2 words)
+  symbol table:    0x0018  (2 symbols)
+  string table:    0x0028  (12 bytes)
+
+=== SYMBOL TABLE (2 symbols) ===
+  Idx   Value     Type      TypeName    Name
+  ---   -----     ----      --------    ----
+  0     0000000   0x0003   DATA        foo
+  1     0000001   0x0003   DATA        bar
+
+=== RELOCATION INFORMATION ===
+  Text relocations (0 words):
+    (none)
+  Data relocations (2 words):
+    [0001] rel=0000006  type=DATA  
+    Total: 1 relocated words
+
+=== STRING TABLE (12 bytes) ===
+  [   4] "foo"
+  [   8] "bar"
+
+=== SECTION DUMP ===
+  TEXT section: 0 words
+    (empty)
+  DATA section: 2 words
+  foo:
+    000000  000042  0022  |."|
+  bar:
+    000001  000000  0000  |..|
+

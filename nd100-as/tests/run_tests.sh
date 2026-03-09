@@ -12,7 +12,7 @@ set -e
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 ASSEMBLER="${SCRIPT_DIR}/../as"
-ND100_DUMP="/home/ronny/repos/nd100linker/tools/nd100-dump/nd100-dump"
+ND100_DUMP="/home/ronny/repos/nd100-tools/nd100-dump/nd100-dump"
 EXPECTED_DIR="${SCRIPT_DIR}/expected"
 TMPDIR_BASE="/tmp/nd100-as-tests.$$"
 UPDATE_MODE=0
