@@ -301,10 +301,14 @@ badid:			error("bad ident level");
 	case A_MOVEW:
 	case A_PMRW:
 		w = absval(p1_rdexpr());
-		if (w > 7 || w < 0)
-			error("argument out of bounds");
-		if (ir->class == A_PMRW)
+		if (ir->class == A_MOVEW) {
+			if (w > 010 || w < 0)
+				error("argument out of bounds");
+		} else {
+			if (w > 7 || w < 0)
+				error("argument out of bounds");
 			w <<= 3; /* delta is in bit 3-5 */
+		}
 		break;
 
 	case A_IRARG:
