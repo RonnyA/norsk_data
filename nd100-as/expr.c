@@ -317,10 +317,11 @@ evtree(struct expr *e, struct eval *ev)
 		if (el->type == EVT_ABS)
 			e1 = el, el = er, er = e1;
 
-		if ((el->type == EVT_UND || el->type == EVT_SEG) && 
+		if ((el->type == EVT_UND || el->type == EVT_SEG) &&
 		    er->type == EVT_ABS) {
 			ev->type = el->type;
 			ev->segn = el->segn;
+			ev->sp = el->sp;
 			ev->val = er->val;
 			if (el->type == EVT_SEG)
 				ev->val += el->val;

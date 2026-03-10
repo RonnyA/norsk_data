@@ -74,8 +74,15 @@ for TEST_FILE in "${TESTS[@]}"; do
     ACTUAL_FILE="${TMPDIR_BASE}/${TEST_NAME}.actual"
     TOTAL=$((TOTAL + 1))
 
+    # Check for assembler flags pragma: # FLAGS: -u -x ...
+    EXTRA_FLAGS=""
+    FLAGS_LINE=$(grep '^# FLAGS:' "$TEST_FILE" 2>/dev/null | head -1)
+    if [ -n "$FLAGS_LINE" ]; then
+        EXTRA_FLAGS="${FLAGS_LINE#\# FLAGS:}"
+    fi
+
     # Assemble
-    if ! "$ASSEMBLER" -o "$OUT_FILE" "$TEST_FILE" 2>"${TMPDIR_BASE}/${TEST_NAME}.stderr"; then
+    if ! "$ASSEMBLER" $EXTRA_FLAGS -o "$OUT_FILE" "$TEST_FILE" 2>"${TMPDIR_BASE}/${TEST_NAME}.stderr"; then
         ERRORS=$((ERRORS + 1))
         echo "ERROR  $TEST_NAME  (assembly failed)"
         cat "${TMPDIR_BASE}/${TEST_NAME}.stderr" | sed 's/^/       /'
