@@ -212,16 +212,28 @@ skparg(void)
 	int w, n;
 
 	w = 0;
-	if ((n = nextch()) != '0') {
-		tok_unput(n);
-		w = ropdreg();
+	n = tok_get();
+	/* skip optional "if" keyword for readability */
+	if (n == IDENT && strcmp(yylval.hdr->name, "if") == 0)
+		n = tok_get();
+	/* optional destination register */
+	if (n == INSTR) {
+		ar = (void *)yylval.hdr;
+		if (ar->class == A_ROPDREG) {
+			w = ar->opcode;
+			n = tok_get();
+		}
 	}
-	if (tok_get() == INSTR) {
+	/* required condition code */
+	if (n == INSTR) {
 		ar = (void *)yylval.hdr;
 		if (ar->class == A_SKPARG)
 			w |= ar->opcode;
+		else
+			error("skip: missing conditional");
 	} else
 		error("skip: missing conditional");
+	/* optional source register */
 	if ((n = nextch()) != '0') {
 		tok_unput(n);
 		w |= ropsreg();
