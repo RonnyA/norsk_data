@@ -34,7 +34,7 @@
 enum { A_EA = 1, A_NOARG, A_ROP, A_ROPARG, A_ROPSREG, A_ROPDREG,
 	A_SHFT, A_SHFTARG, A_SHFTR, A_FCONV, A_OFF, A_IRARG,
 	A_SKP, A_SKPARG, A_IDENT, A_IDARG, A_IOX,  A_TRARG, A_TRREG,
-	A_PMRW, A_MOVEW, A_BSKP, A_BSKPARG, A_OBA  };
+	A_PMRW, A_MOVEW, A_BSKP, A_BSKPARG, A_OBA, A_MON  };
 
 #define OPC(x,y,z)	{ HDRNAM(x), y, z },
 struct insn insn[] = {
@@ -310,6 +310,12 @@ badid:			error("bad ident level");
 			error("device address out of bounds");
 		break;
 
+	case A_MON:
+		w = absval(p1_rdexpr());
+		if (w > 0377 || w < 0)
+			error("monitor call number out of bounds");
+		break;
+
 	case A_MOVEW:
 	case A_PMRW:
 		w = absval(p1_rdexpr());
@@ -497,6 +503,7 @@ p2_instr(struct insn *in)
 	case A_OBA:
 	case A_MOVEW:
 	case A_PMRW:
+	case A_MON:
 	case A_IOX:
 	case A_IDENT:
 	case A_FCONV:

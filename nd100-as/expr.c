@@ -167,6 +167,9 @@ termops(void)
 		e = buildex(t, termops(), NULL);
 		break;
 
+	case '*':	/* * is alias for . (current PC) in ND-100 syntax */
+		t = '.';
+		/* FALLTHROUGH */
 	case '.':
 	case NUMBER:
 		n = yylval.val;
