@@ -1,0 +1,52 @@
+======================================================
+======================================================
+
+=== HEADER ===
+  magic   = 0000407 (0x0107)
+  type    = executable
+  a_text  =     8 words  (16 bytes)
+  a_data  =     0 words  (0 bytes)
+  a_bss   =     0 words  (0 bytes)
+  a_syms  =     0 words  (0 bytes, 0 symbols)
+  a_entry = 0000000 (0x0000)
+  a_zp    =     0 words
+  a_flag  =     0  (reloc present)
+
+=== MEMORY LAYOUT ===
+  TEXT:  0000000 - 0000007  (8 words)
+  DATA:  0000010 - 0000010  (0 words)
+
+=== FILE LAYOUT ===
+  header:          0x0000  (16 bytes)
+  text segment:    0x0010  (8 words, 16 bytes)
+  data segment:    0x0020  (0 words, 0 bytes)
+  text relocation: 0x0020  (8 words)
+  data relocation: 0x0030  (0 words)
+  symbol table:    0x0030  (0 symbols)
+  string table:    0x0030  (0 bytes)
+
+=== SYMBOL TABLE (0 symbols) ===
+  (none)
+
+=== RELOCATION INFORMATION ===
+  Text relocations (8 words):
+    (no relocatable words)
+  Data relocations (0 words):
+    (none)
+
+=== STRING TABLE (0 bytes) ===
+  (empty)
+
+=== SECTION DUMP ===
+  TEXT section: 8 words
+    000000  140000  C000  |..|
+    000001  142000  C400  |..|
+    000002  141000  C200  |..|
+    000003  143000  C600  |..|
+    000004  141400  C300  |..|
+    000005  143400  C700  |..|
+    000006  140057  C02F  |./|
+    000007  143061  C631  |.1|
+  DATA section: 0 words
+    (empty)
+

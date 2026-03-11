@@ -1,0 +1,55 @@
+======================================================
+======================================================
+
+=== HEADER ===
+  magic   = 0000407 (0x0107)
+  type    = object (relocatable)
+  a_text  =     7 words  (14 bytes)
+  a_data  =     0 words  (0 bytes)
+  a_bss   =     0 words  (0 bytes)
+  a_syms  =     0 words  (0 bytes, 0 symbols)
+  a_entry = 0000000 (0x0000)
+  a_zp    =     0 words
+  a_flag  =     0  (reloc present)
+
+=== MEMORY LAYOUT ===
+  TEXT:  0000000 - 0000006  (7 words)
+  DATA:  0000007 - 0000007  (0 words)
+
+=== FILE LAYOUT ===
+  header:          0x0000  (16 bytes)
+  text segment:    0x0010  (7 words, 14 bytes)
+  data segment:    0x001e  (0 words, 0 bytes)
+  text relocation: 0x001e  (7 words)
+  data relocation: 0x002c  (0 words)
+  symbol table:    0x002c  (0 symbols)
+  string table:    0x002c  (0 bytes)
+
+=== SYMBOL TABLE (0 symbols) ===
+  (none)
+
+=== RELOCATION INFORMATION ===
+  Text relocations (7 words):
+    [0000] rel=0000005  type=TEXT   8bit
+    [0001] rel=0000005  type=TEXT   8bit
+    [0005] rel=0000005  type=TEXT   8bit
+    [0006] rel=0000005  type=TEXT   8bit
+    Total: 4 relocated words
+  Data relocations (0 words):
+    (none)
+
+=== STRING TABLE (0 bytes) ===
+  (empty)
+
+=== SECTION DUMP ===
+  TEXT section: 7 words
+    000000  044002  4802  |H.|
+    000001  005003  0A03  |..|
+    000002  140200  C080  |..|
+    000003  140200  C080  |..|
+    000004  140200  C080  |..|
+    000005  124377  A8FF  |..|
+    000006  124000  A800  |..|
+  DATA section: 0 words
+    (empty)
+
