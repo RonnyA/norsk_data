@@ -8,8 +8,7 @@
 # Executables
 *.exe
 *.out
-as
-nd100-as
+nd100-as/nd100-as
 
 # Linker and map files
 *.map
