@@ -40,6 +40,7 @@ parse(void)
 {
 	int t;
 
+again:
 	while ((t = tok_get()) != 0) {
 		if (t == DELIM) {
 			lninc(yylval.val);
@@ -67,6 +68,13 @@ parse(void)
 		if ((t = tok_get()) != DELIM)
 			serror("junk after statement", t);
 		lninc(yylval.val);
+	}
+	/* Flush any pending literal pool entries at end of input.
+	 * delay_reload() pushes label definitions back onto the input
+	 * stream, so we must re-enter the parse loop to process them. */
+	if (delay_waiting) {
+		delay_reload();
+		goto again;
 	}
 }
 

@@ -51,7 +51,13 @@ relocate(void)
 		if ((seg = getseg(i)) == NULL)
 			continue;
 		for (sub = seg->sub; sub; sub = sub->next) {
-			dotsync();
+#ifdef MD_WORD_ADDR
+			/* Sync any pending odd byte before SDI calc */
+			if (sub->odd) {
+				sub->dot++;
+				sub->odd = 0;
+			}
+#endif
 			sdi_reloc(sub);
 		}
 	}
@@ -77,6 +83,10 @@ relocate(void)
 			if (sub->nsdi)
 				sub->size += sub->INCR[sub->nsdi-1];
 			sub->dot = sub->suboff = seg->size;
+#ifdef MD_WORD_ADDR
+			sub->odd = 0;
+			sub->oddsave = 0;
+#endif
 			seg->size += sub->size; /* total size */
 		}
 	}

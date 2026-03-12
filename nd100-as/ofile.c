@@ -111,8 +111,8 @@ owrite()
 				owbyte(0);
 			nsz -= sub->suboff;
 			if (sub->size != nsz)
-				aerror("pass size error: p1=%d != p2=%d",
-				    sub->size, nsz);
+				aerror("pass size error: seg=%d p1=%d != p2=%d (dot=%d suboff=%d odd=%d)",
+				    i, sub->size, nsz, sub->dot, sub->suboff, sub->odd);
 		}
 	}
 	aoutwrel();	/* Write out relocation information */

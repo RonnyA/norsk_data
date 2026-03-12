@@ -372,6 +372,17 @@ badid:			error("bad ident level");
 
 	if (delay_waiting && this_is_jmp && this_was_skip == 0)
 		delay_reload();
+
+	/*
+	 * Distance-aware pool flush: if the oldest pending [.word]
+	 * reference is getting close to the 127-word EA range limit,
+	 * force a flush now by emitting a jmp over the pool data.
+	 * Use 110 as threshold to leave margin for the pool entries.
+	 */
+	if (delay_waiting && !this_was_skip &&
+	    (cdot - delay_first_dot) >= 110)
+		delay_force_flush();
+
 	this_was_skip = this_is_jmp = 0;
 }
 

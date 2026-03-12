@@ -406,6 +406,7 @@ void ow4byte(long);
 void owwsz(int n, int ch);
 
 /* delay.c */
-extern int delay_waiting, delay_callme;
+extern int delay_waiting, delay_callme, delay_first_dot;
 void delay_save(int endc);
 void delay_reload(void);
+void delay_force_flush(void);

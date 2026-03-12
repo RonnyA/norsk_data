@@ -53,11 +53,13 @@
 
 
 int delay_waiting, delay_callme;
+int delay_first_dot;	/* cdot when first pending [.word] was saved */
 
 static int lblnum;
 struct wp {
 	struct wp *next;
 	int wpnum;
+	int wpdot;	/* cdot when this entry was created */
 	char wpstr[1];	/* will be allocated as needed */
 };
 struct wp *wpole, *wlast;
@@ -94,11 +96,13 @@ delay_save(int endc)
 
 	wp = xmalloc(sizeof(struct wp) + strlen(buf));
 	wp->wpnum = lblnum++;
+	wp->wpdot = cdot;
 	wp->next = NULL;
 	strcpy(wp->wpstr, buf);
 
 	if (wlast == NULL) {
 		wpole = wlast = wp;
+		delay_first_dot = cdot;
 	} else {
 		wlast->next = wp;
 		wlast = wp;
@@ -107,6 +111,44 @@ delay_save(int endc)
 	sprintf(buf, "LA%d ", wp->wpnum);
 	pback(buf);
 	delay_waiting = 1;
+}
+
+/*
+ * Force-flush the pending pool by emitting a JMP over the pool data.
+ * Used when the distance from the oldest pending entry to the current
+ * position is approaching the 127-word EA displacement limit.
+ *
+ * Generates: jmp LA_skip ; LA0: .word val0 ; ... ; LA_skip:
+ *
+ * Note: pback() prepends to the input stream, so we must push
+ * in reverse execution order (last item pushed = first executed).
+ */
+void
+delay_force_flush(void)
+{
+	struct wp *wp, *owp;
+	char buf[ASBUFSZ];
+	int skipnum;
+
+	skipnum = lblnum++;
+
+	/* Push in reverse order: skip label last, pool entries, jmp first */
+	sprintf(buf, "LA%d: ; ", skipnum);
+	pback(buf);
+
+	for (wp = wpole; wp != NULL; ) {
+		owp = wp;
+		sprintf(buf, "LA%d: %s ; ", wp->wpnum, wp->wpstr);
+		pback(buf);
+		wp = wp->next;
+		free(owp);
+	}
+
+	sprintf(buf, " ; jmp LA%d ; ", skipnum);
+	pback(buf);
+
+	wpole = wlast = NULL;
+	delay_callme = delay_waiting = delay_first_dot = 0;
 }
 
 /*
@@ -127,5 +169,5 @@ delay_reload(void)
 		free(owp);
 	}
 	wpole = wlast = NULL;
-	delay_callme = delay_waiting = 0;
+	delay_callme = delay_waiting = delay_first_dot = 0;
 }
