@@ -35,6 +35,37 @@
 void setlbl(struct hshhdr *);
 void dotbwlq(int s);
 
+extern char *cinfile;		/* current input file name (as.c) */
+static int gflag_last_line;	/* last line emitted for auto-STABS */
+static int gflag_so_emitted;	/* N_SO emitted for current file */
+
+/*
+ * Auto-generate N_SLINE stabs for the current instruction.
+ * Called when -ag flag is set.
+ */
+static void
+auto_stabs_sline(void)
+{
+	struct symbol *sp;
+
+	/* Emit N_SO for the source file if not yet done */
+	if (!gflag_so_emitted && cinfile) {
+		sp = symstabs(strsave(cinfile));
+		aoutstabs(sp, 0x64, 0, 0, 0);	/* N_SO */
+		sp->sub = cursub;
+		gflag_so_emitted = 1;
+	}
+
+	/* Only emit N_SLINE when line number changes */
+	if (lineno == gflag_last_line)
+		return;
+	gflag_last_line = lineno;
+
+	sp = symstabs(NULL);
+	aoutstabs(sp, 0x44, 0, lineno, cdot); /* N_SLINE */
+	sp->sub = cursub;
+}
+
 void
 parse(void)
 {
@@ -58,6 +89,8 @@ again:
 
 		case INSTR:
 			dotsync();
+			if (gflag)
+				auto_stabs_sline();
 			tmpwri(yylval.hdr->num);
 			p1_instr((struct insn *)yylval.hdr);
 			break;

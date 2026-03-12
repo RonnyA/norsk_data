@@ -268,7 +268,7 @@ aoutwsym()
 			ws = S_SDI(sp) | (sp->hhdr.val << 8);
 		}
 		ow4byte((strboff - off_str) + strpos);
-		if (sp->flsdi & SYM_DEFINED) {
+		if (!(sp->flsdi & SYM_STABS) && (sp->flsdi & SYM_DEFINED)) {
 			ws = N_ABS;
 			if (sp->sub) {
 #ifdef MD_AOUT16_ZREL
@@ -292,6 +292,7 @@ aoutwsym()
 
 		/* save symbol name */
 		strp = sp->hhdr.name;
+		if (!strp) strp = "";	/* .stabn has no name string */
 		do {
 			strbuf[strpos++] = *strp;
 			if (strpos == OBUFSZ) {

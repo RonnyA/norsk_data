@@ -40,7 +40,7 @@ char *ofile, *cinfile;
 char **argvp;
 FILE *ofd, *mapfd;
 int errval, pass;
-int tdebug, wdebug, sdebug, edebug, gdebug, odebug, uflag, mapflag;
+int tdebug, wdebug, sdebug, edebug, gdebug, odebug, uflag, mapflag, gflag;
 extern int lineno;
 
 #ifndef md_big_endian
@@ -63,6 +63,8 @@ main(int argc, char *argv[])
 			for (ch = 0; optarg[ch]; ch++) {
 				if (optarg[ch] == 'm')
 					mapflag = 1;
+				if (optarg[ch] == 'g')
+					gflag = 1;
 			}
 			break;
 
