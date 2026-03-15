@@ -40,7 +40,7 @@ static void incdot(int type);
 
 /* classes of directives */
 enum { DOTTDB, DOTBWLQ, DOTIDN, DOTGLOBL, DOTLOCAL, DOTFILL, DOTEE,
-	DOTALIGN, DOTASCII, DOTSTABS };
+	DOTALIGN, DOTASCII, DOTSTABS, DOTFILE };
 
 /* dir-specific defines */ 
 #define IDN_COMM	0
@@ -82,6 +82,8 @@ struct direc direc[] = {
 	{ HDRNAM(".stabs"), DOTSTABS, STAB_S },
 	{ HDRNAM(".stabn"), DOTSTABS, STAB_N },
 	{ HDRNAM(".stabd"), DOTSTABS, STAB_D },
+
+	{ HDRNAM(".file"), DOTFILE, 0 },
 };
 int ndirec = sizeof(direc) / sizeof(direc[0]);
 
@@ -127,6 +129,26 @@ p1_direc(struct direc *d)
 	case DOTLOCAL:
 		sp = (void *)readsym();
 		sp->flsdi &= ~SYM_GLOBAL;
+		break;
+
+	case DOTFILE:
+		/*
+		 * .file "filename"
+		 * Update current source file and emit N_SO STABS entry.
+		 * This allows the symbol table to track which source file
+		 * generated the following code -- essential for multi-file
+		 * debugging with srcmap.
+		 */
+		tok_acpt(STRING);
+		c = strsave(yylval.str);
+		cinfile = c;
+		lineno = 0;
+		gflag_so_emitted = 0;	/* force new N_SO on next instruction */
+		/* Emit N_SO directly so it appears even without -ag */
+		sp = symstabs(c);
+		aoutstabs(sp, 0x64, 0, 0, cdot);	/* N_SO */
+		sp->sub = cursub;
+		gflag_so_emitted = 1;
 		break;
 
 	case DOTSTABS:

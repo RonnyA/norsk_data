@@ -299,6 +299,8 @@ void tok_acpt(int);
 extern FILE *ofd, *mapfd;
 extern int tdebug, wdebug, sdebug, edebug, gdebug, odebug, uflag, mapflag, gflag;
 extern int lineno, pass, infile;
+extern char *cinfile;
+extern int gflag_so_emitted;
 void error(char *s, ...);
 void aerror(char *s, ...);
 void werror(char *s, ...);

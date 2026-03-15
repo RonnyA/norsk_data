@@ -37,7 +37,7 @@ void dotbwlq(int s);
 
 extern char *cinfile;		/* current input file name (as.c) */
 static int gflag_last_line;	/* last line emitted for auto-STABS */
-static int gflag_so_emitted;	/* N_SO emitted for current file */
+int gflag_so_emitted;		/* N_SO emitted for current file */
 
 /*
  * Auto-generate N_SLINE stabs for the current instruction.
