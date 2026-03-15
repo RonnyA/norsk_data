@@ -257,7 +257,7 @@ aoutwsym()
 	strpos = 4;
 
 	for (i = 0; i < nextsym; i++) {
-		ws = N_EXT;	/* Mark as undefined externals */
+		ws = 0;
 		sp = SYMGET(i);
 		if (sp->flsdi & SYM_STABS) {
 			if (S_SDI(sp) == 0x44) { /* N_SLINE */
@@ -286,6 +286,16 @@ aoutwsym()
 			}
 			if (sp->flsdi & SYM_GLOBAL)
 				ws |= N_EXT;
+		} else if (!(sp->flsdi & SYM_STABS) &&
+		    (sp->flsdi & (SYM_USED | SYM_COMM))) {
+			/*
+			 * Undefined symbol that is actually referenced
+			 * in code or is a .comm tentative definition.
+			 * Emit as N_UNDF|N_EXT so the linker resolves it.
+			 * Unreferenced .globl-only symbols stay type 0
+			 * (local undefined) which the linker ignores.
+			 */
+			ws = N_EXT;
 		}
 		ow2byte(ws);
 		ow2byte(sp->val);

@@ -41,8 +41,8 @@
   10    0000016   0x0002   TEXT        L4
   11    0000020   0x0002   TEXT        LA4
   12    0000021   0x0002   TEXT        L5
-  13    0000024   0x0002   TEXT        LA5
-  14    0000023   0x0002   TEXT        LA6
+  13    0000023   0x0002   TEXT        LA5
+  14    0000024   0x0002   TEXT        LA6
   15    0000000   0x0020   UNDF|EXT    cret
   16    0000025   0x0003   DATA        _localvar
 
@@ -65,8 +65,8 @@
     [0020] rel=0000154  type=UNDEXT  sym=6 (_ext)
     [0021] rel=0000325  type=TEXT   8bit
     [0022] rel=0000345  type=TEXT   8bit
-    [0023] rel=0000374  type=UNDEXT  sym=15 (cret)
-    [0024] rel=0000154  type=UNDEXT  sym=6 (_ext)
+    [0023] rel=0000154  type=UNDEXT  sym=6 (_ext)
+    [0024] rel=0000374  type=UNDEXT  sym=15 (cret)
     Total: 19 relocated words
   Data relocations (1 words):
     (no relocatable words)
@@ -121,12 +121,12 @@
   LA4:
     000020  000003  0003  |..|
   L5:
-    000021  045003  4A03  |J.|
-    000022  125001  AA01  |..|
-  LA6:
-    000023  000000  0000  |..|
+    000021  045002  4A02  |J.|
+    000022  125002  AA02  |..|
   LA5:
-    000024  000005  0005  |..|
+    000023  000005  0005  |..|
+  LA6:
+    000024  000000  0000  |..|
   DATA section: 1 words
   _localvar:
     000025  000042  0022  |."|

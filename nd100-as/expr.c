@@ -180,6 +180,7 @@ termops(void)
 
 	case IDENT:
 		sp = (void *)yylval.hdr;
+		sp->flsdi |= SYM_USED;
 		shft();
 		e = buildex(t, NULL, NULL);
 		e->e_sym = sp;

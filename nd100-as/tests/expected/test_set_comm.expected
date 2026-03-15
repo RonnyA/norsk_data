@@ -3,10 +3,10 @@
 
 === HEADER ===
   magic   = 0000407 (0x0107)
-  type    = executable
+  type    = object (has unresolved externals)
   a_text  =     1 words  (2 bytes)
   a_data  =     0 words  (0 bytes)
-  a_bss   =    15 words  (30 bytes)
+  a_bss   =     5 words  (10 bytes)
   a_syms  =    16 words  (32 bytes, 4 symbols)
   a_entry = 0000000 (0x0000)
   a_zp    =     0 words
@@ -15,7 +15,7 @@
 === MEMORY LAYOUT ===
   TEXT:  0000000 - 0000000  (1 words)
   DATA:  0000001 - 0000001  (0 words)
-  BSS:   0000001 - 0000017  (15 words)
+  BSS:   0000001 - 0000005  (5 words)
 
 === FILE LAYOUT ===
   header:          0x0000  (16 bytes)
@@ -31,8 +31,8 @@
   ---   -----     ----      --------    ----
   0     0000052   0x0001   ABS         CONST
   1     0000000   0x0022   TEXT|EXT    main
-  2     0000001   0x0004   BSS         buffer
-  3     0000013   0x0004   BSS         scratch
+  2     0000012   0x0020   UNDF|EXT    buffer
+  3     0000001   0x0004   BSS         scratch
 
 === RELOCATION INFORMATION ===
   Text relocations (1 words):
@@ -52,5 +52,5 @@
     000000  000052  002A  |.*|
   DATA section: 0 words
     (empty)
-  BSS: 15 words (uninitialized, zero-filled)
+  BSS: 5 words (uninitialized, zero-filled)
 

@@ -3,8 +3,8 @@
 
 === HEADER ===
   magic   = 0000407 (0x0107)
-  type    = object (has unresolved externals)
-  a_text  =     4 words  (8 bytes)
+  type    = object (relocatable)
+  a_text  =     5 words  (10 bytes)
   a_data  =     0 words  (0 bytes)
   a_bss   =     0 words  (0 bytes)
   a_syms  =    16 words  (32 bytes, 4 symbols)
@@ -13,32 +13,33 @@
   a_flag  =     0  (reloc present)
 
 === MEMORY LAYOUT ===
-  TEXT:  0000000 - 0000003  (4 words)
-  DATA:  0000004 - 0000004  (0 words)
+  TEXT:  0000000 - 0000004  (5 words)
+  DATA:  0000005 - 0000005  (0 words)
 
 === FILE LAYOUT ===
   header:          0x0000  (16 bytes)
-  text segment:    0x0010  (4 words, 8 bytes)
-  data segment:    0x0018  (0 words, 0 bytes)
-  text relocation: 0x0018  (4 words)
-  data relocation: 0x0020  (0 words)
-  symbol table:    0x0020  (4 symbols)
-  string table:    0x0040  (20 bytes)
+  text segment:    0x0010  (5 words, 10 bytes)
+  data segment:    0x001a  (0 words, 0 bytes)
+  text relocation: 0x001a  (5 words)
+  data relocation: 0x0024  (0 words)
+  symbol table:    0x0024  (4 symbols)
+  string table:    0x0044  (20 bytes)
 
 === SYMBOL TABLE (4 symbols) ===
   Idx   Value     Type      TypeName    Name
   ---   -----     ----      --------    ----
   0     0000000   0x0002   TEXT        foo
   1     0000001   0x0002   TEXT        LA0
-  2     0000000   0x0020   UNDF|EXT    LA1
+  2     0000004   0x0002   TEXT        LA1
   3     0000003   0x0002   TEXT        bar
 
 === RELOCATION INFORMATION ===
-  Text relocations (4 words):
+  Text relocations (5 words):
     [0000] rel=0000025  type=TEXT   8bit
     [0001] rel=0000004  type=TEXT  
-    [0002] rel=0000054  type=UNDEXT  sym=2 (LA1)
-    Total: 3 relocated words
+    [0002] rel=0000045  type=TEXT   8bit
+    [0004] rel=0000064  type=TEXT  
+    Total: 4 relocated words
   Data relocations (0 words):
     (none)
 
@@ -49,14 +50,16 @@
   [  16] "bar"
 
 === SECTION DUMP ===
-  TEXT section: 4 words
+  TEXT section: 5 words
   foo:
     000000  125001  AA01  |..|
   LA0:
     000001  000000  0000  |..|
-    000002  135000  BA00  |..|
+    000002  135002  BA02  |..|
   bar:
     000003  140200  C080  |..|
+  LA1:
+    000004  000003  0003  |..|
   DATA section: 0 words
     (empty)
 

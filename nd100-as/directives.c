@@ -194,7 +194,17 @@ p1_direc(struct direc *d)
 				error("symbol redefined");
 			sp->flsdi |= SYM_DEFINED;
 			sp->val = absval(expcopy(e));
-		} else if (d->type == IDN_COMM || d->type == IDN_LCOMM) {
+		} else if (d->type == IDN_COMM) {
+			/*
+			 * Common symbol: emit as N_UNDF|N_EXT with
+			 * value = size.  The linker merges duplicates
+			 * and allocates BSS for the largest instance.
+			 */
+			sp = (void *)h2;
+			n = absval(expcopy(e));
+			sp->flsdi |= SYM_GLOBAL | SYM_COMM;
+			sp->val = n;
+		} else if (d->type == IDN_LCOMM) {
 			struct seg *bseg;
 			struct subseg *bsub;
 
@@ -218,9 +228,7 @@ p1_direc(struct direc *d)
 			sp->sub = bsub;
 			sp->val = bsub->dot;
 			bsub->dot += n;
-
-			if (d->type == IDN_LCOMM)
-				sp->flsdi &= ~SYM_GLOBAL;
+			sp->flsdi &= ~SYM_GLOBAL;
 		}
 		p1_wrexpr(e);
 		break;

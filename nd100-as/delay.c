@@ -64,6 +64,25 @@ struct wp {
 };
 struct wp *wpole, *wlast;
 
+/*
+ * Reverse a singly-linked list of wp entries.
+ * Used so that pback() (which prepends) emits the oldest literal
+ * first -- closest to its reference instruction.
+ */
+static struct wp *
+wp_reverse(struct wp *head)
+{
+	struct wp *prev = NULL, *next;
+
+	while (head) {
+		next = head->next;
+		head->next = prev;
+		prev = head;
+		head = next;
+	}
+	return prev;
+}
+
 static void
 pback(char *c)
 {
@@ -132,10 +151,16 @@ delay_force_flush(void)
 
 	skipnum = lblnum++;
 
-	/* Push in reverse order: skip label last, pool entries, jmp first */
+	/*
+	 * Emit pool entries with oldest literal first (lowest address)
+	 * so it has the shortest displacement from its reference.
+	 * pback() prepends, so we reverse the list and push newest first;
+	 * after all pback() calls the oldest entry is at the input front.
+	 */
 	sprintf(buf, "LA%d: ; ", skipnum);
 	pback(buf);
 
+	wpole = wp_reverse(wpole);
 	for (wp = wpole; wp != NULL; ) {
 		owp = wp;
 		sprintf(buf, "LA%d: %s ; ", wp->wpnum, wp->wpstr);
@@ -161,6 +186,7 @@ delay_reload(void)
 	char buf[ASBUFSZ];
 
 	pback(" ; ");
+	wpole = wp_reverse(wpole);
 	for (wp = wpole; wp != NULL; ) {
 		owp = wp;
 		sprintf(buf, "LA%d: %s ; ", wp->wpnum, wp->wpstr);

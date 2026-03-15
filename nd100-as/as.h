@@ -132,13 +132,15 @@ struct symbol {
 	mdptr_t val;		/* symbol address, or 0 */
 	struct subseg *sub;	/* subseg this symbol belongs to, or NULL */
 	int flsdi;		/* Flags & preceding SDIs */
-#define	S_SETSDI(sp, s)	(sp->flsdi = ((s) << 3) | (sp->flsdi & 7))
-#define	S_SDI(sp)	(sp->flsdi >> 3)
+#define	S_SETSDI(sp, s)	(sp->flsdi = ((s) << 5) | (sp->flsdi & 0x1f))
+#define	S_SDI(sp)	(sp->flsdi >> 5)
 };
 /* flags */
 #define	SYM_DEFINED	1
 #define	SYM_GLOBAL	2
 #define	SYM_STABS	4
+#define	SYM_COMM	8	/* .comm symbol (common/tentative) */
+#define	SYM_USED	16	/* referenced in an expression */
 
 /*
  * Directive definitions.

@@ -1,0 +1,59 @@
+======================================================
+======================================================
+
+=== HEADER ===
+  magic   = 0000407 (0x0107)
+  type    = object (has unresolved externals)
+  a_text  =     1 words  (2 bytes)
+  a_data  =     0 words  (0 bytes)
+  a_bss   =     4 words  (8 bytes)
+  a_syms  =    20 words  (40 bytes, 5 symbols)
+  a_entry = 0000000 (0x0000)
+  a_zp    =     0 words
+  a_flag  =     0  (reloc present)
+
+=== MEMORY LAYOUT ===
+  TEXT:  0000000 - 0000000  (1 words)
+  DATA:  0000001 - 0000001  (0 words)
+  BSS:   0000001 - 0000004  (4 words)
+
+=== FILE LAYOUT ===
+  header:          0x0000  (16 bytes)
+  text segment:    0x0010  (1 words, 2 bytes)
+  data segment:    0x0012  (0 words, 0 bytes)
+  text relocation: 0x0012  (1 words)
+  data relocation: 0x0014  (0 words)
+  symbol table:    0x0014  (5 symbols)
+  string table:    0x003c  (38 bytes)
+
+=== SYMBOL TABLE (5 symbols) ===
+  Idx   Value     Type      TypeName    Name
+  ---   -----     ----      --------    ----
+  0     0000000   0x0022   TEXT|EXT    _main
+  1     0000012   0x0020   UNDF|EXT    _buf1
+  2     0000024   0x0020   UNDF|EXT    _buf2
+  3     0000005   0x0020   UNDF|EXT    _buf3
+  4     0000001   0x0004   BSS         _scratch
+
+=== RELOCATION INFORMATION ===
+  Text relocations (1 words):
+    (no relocatable words)
+  Data relocations (0 words):
+    (none)
+
+=== STRING TABLE (38 bytes) ===
+  [   4] "_main"
+  [  10] "_buf1"
+  [  16] "_buf2"
+  [  22] "_buf3"
+  [  28] "_scratch"
+  [  37] ""
+
+=== SECTION DUMP ===
+  TEXT section: 1 words
+  _main:
+    000000  000000  0000  |..|
+  DATA section: 0 words
+    (empty)
+  BSS: 4 words (uninitialized, zero-filled)
+
