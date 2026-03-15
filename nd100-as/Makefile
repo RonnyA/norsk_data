@@ -28,5 +28,15 @@ instr.h: nd100-instr.awk
 
 
 
+PREFIX ?= /usr/local
+
+install: $(DEST)
+	install -d $(DESTDIR)$(PREFIX)/bin
+	install -m 755 $(DEST) $(DESTDIR)$(PREFIX)/bin/$(DEST)
+	@echo "Installed $(DEST) to $(PREFIX)/bin/"
+
+uninstall:
+	rm -f $(DESTDIR)$(PREFIX)/bin/$(DEST)
+
 clean:
 	/bin/rm -f $(OBJS) $(DEST) $(EXTRACLEAN)
