@@ -552,8 +552,12 @@ relwrd(struct reloc *r)
 {
 	int rv = r->rtype;
 
-	if (r->sp && (rv & REL_UNDEXT))
-		rv |= ((r->sp->hhdr.num - SYMBASE) << 4);
+	if (r->sp && (rv & REL_UNDEXT)) {
+		int idx = r->sp->hhdr.num - SYMBASE;
+		if (sym_remap)
+			idx = sym_remap[idx];
+		rv |= (idx << 4);
+	}
 	return rv;
 }
 

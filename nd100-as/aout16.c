@@ -88,16 +88,39 @@
 #define	N_EXT		0x20
 
 static long upsuboff(struct subseg *sub, int segoff, long fpos);
+static int is_local_label(struct symbol *sp);
 
 /* in bytes, for outfile offsets */
 static long off_text, off_data, off_zp;
 static long off_trel, off_drel, off_zrel;
 static long off_syms, off_str;
+static int nsyms_out;	/* number of symbols after stripping locals */
+int *sym_remap;		/* old index -> new index mapping for relocs */
 #define tseg segary[SEG_TEXT]
 #define dseg segary[SEG_DATA]
 #ifdef MD_AOUT16_ZREL
 #define zseg segary[SEG_ZREL]
 #endif
+
+/*
+ * Check if a symbol is a local label that should be stripped.
+ * Traditional Unix assemblers strip defined, non-global symbols
+ * whose names start with 'L' (compiler-generated labels).
+ * The -g flag keeps them for debugging.
+ */
+static int
+is_local_label(struct symbol *sp)
+{
+	if (gflag)
+		return 0;	/* -g: keep all symbols */
+	if (sp->hname == NULL || sp->hname[0] != 'L')
+		return 0;
+	if (!(sp->flsdi & SYM_DEFINED))
+		return 0;	/* undefined: must keep for linker */
+	if (sp->flsdi & SYM_GLOBAL)
+		return 0;	/* global: explicitly exported */
+	return 1;
+}
 
 /*
  * Calculate the in-file offsets for destination.
@@ -118,6 +141,17 @@ aoutsetup()
 #define	ZSEGSZ	0
 #endif
 
+	/* Count symbols that survive local-label stripping
+	 * and build old->new index remap for relocations */
+	sym_remap = xmalloc(nextsym * sizeof(int));
+	nsyms_out = 0;
+	for (i = 0; i < nextsym; i++) {
+		if (is_local_label(SYMGET(i)))
+			sym_remap[i] = -1;
+		else
+			sym_remap[i] = nsyms_out++;
+	}
+
 	/* Calculate binary offsets in the output file */
 	off_zp = AOUTHDRSZ;
 	off_text = off_zp + ZSEGSZ * MD_NBPWD;
@@ -126,7 +160,7 @@ aoutsetup()
 	off_trel = off_zrel + ZSEGSZ * MD_NBPWD;
 	off_drel = off_trel + tseg->size * MD_NBPWD;
 	off_syms = off_drel + dseg->size * MD_NBPWD;
-	off_str = off_syms + nextsym * AOUTSYMSZ;
+	off_str = off_syms + nsyms_out * AOUTSYMSZ;
 
 	/*
 	 * Update all offsets (file, segment) for all sections.
@@ -160,7 +194,7 @@ aoutsetup()
 	ow2byte(tseg->size);
 	ow2byte(dseg->size);
 	ow2byte(getseg(SEG_BSS)->size);
-	ow2byte(nextsym * AOUTSYMSZ/MD_NBPWD);
+	ow2byte(nsyms_out * AOUTSYMSZ/MD_NBPWD);
 	ow2byte(0);
 	ow2byte(ZSEGSZ);
 	ow2byte(0);
@@ -259,6 +293,8 @@ aoutwsym()
 	for (i = 0; i < nextsym; i++) {
 		ws = 0;
 		sp = SYMGET(i);
+		if (is_local_label(sp))
+			continue;
 		if (sp->flsdi & SYM_STABS) {
 			if (S_SDI(sp) == 0x44) { /* N_SLINE */
 				/* line number must be stored in strings */

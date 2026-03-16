@@ -401,6 +401,7 @@ void aoutwrite(void);
 void aoutwrel(void);
 void aoutwsym(void);
 void aoutstabs(struct symbol *, int, int, int, mdptr_t);
+extern int *sym_remap;	/* old sym index -> new (after local strip) */
 
 /* ofile.c */
 void owrite(void);
