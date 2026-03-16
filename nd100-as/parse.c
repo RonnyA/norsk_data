@@ -38,6 +38,7 @@ void dotbwlq(int s);
 extern char *cinfile;		/* current input file name (as.c) */
 static int gflag_last_line;	/* last line emitted for auto-STABS */
 int gflag_so_emitted;		/* N_SO emitted for current file */
+int gflag_compiler_stabs;	/* compiler .stabs/.stabn seen (suppress auto) */
 
 /*
  * Auto-generate N_SLINE stabs for the current instruction.
@@ -47,6 +48,11 @@ static void
 auto_stabs_sline(void)
 {
 	struct symbol *sp;
+
+	/* If compiler already emitted stabs (PCC -g), suppress auto-stabs
+	 * to avoid interleaving assembly-level N_SLINE with C-level ones */
+	if (gflag_compiler_stabs)
+		return;
 
 	/* Emit N_SO for the source file if not yet done */
 	if (!gflag_so_emitted && cinfile) {

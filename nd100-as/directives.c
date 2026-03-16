@@ -161,11 +161,25 @@ p1_direc(struct direc *d)
 		}
 		sp = symstabs(c);
 		tmpwri(sp->hnum);
-		for (i = 0; i < 3; i++) {
-			tok_acpt(NUMBER);
-			tmpwri(yylval.val);
-			if (i != 2)
-				tok_acpt(',');
+		{
+			int stab_type = 0;
+			for (i = 0; i < 3; i++) {
+				tok_acpt(NUMBER);
+				tmpwri(yylval.val);
+				if (i == 0)
+					stab_type = yylval.val;
+				if (i != 2)
+					tok_acpt(',');
+			}
+			/* Compiler emitted .stabs/.stabn: suppress all
+			 * auto-stabs so assembly-level N_SLINE entries
+			 * don't interleave with C-level ones. */
+			gflag_compiler_stabs = 1;
+			/* Also suppress auto-N_SO if compiler emitted
+			 * N_SO/N_SOL so it doesn't overwrite the C
+			 * source filename with the assembly filename. */
+			if (stab_type == 0x64 || stab_type == 0x84)
+				gflag_so_emitted = 1;
 		}
 
 		if (d->type != STAB_D) {
@@ -314,6 +328,9 @@ p2_direc(struct direc *d)
 				error("bad stabs type");
 		}
 		aoutstabs(sp, n, n2, n3, val);
+		/* Suppress auto-N_SO if compiler already emitted source info */
+		if (n == 0x64 || n == 0x84)	/* N_SO or N_SOL */
+			gflag_so_emitted = 1;
 		break;
 
 	default:
