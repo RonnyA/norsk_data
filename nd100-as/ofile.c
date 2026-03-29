@@ -101,6 +101,13 @@ owrite()
 		for (sub = seg->sub; sub; sub = sub->next) {
 			cursub = sub;
 #ifdef MD_WORD_ADDR
+			/* Seek to correct file position before flushing
+			 * pending bytes.  Without this, the flush writes
+			 * to whatever file position was left from the
+			 * previous segment's output, corrupting data. */
+			fseek(ofd, sub->foff +
+			    (sub->dot - sub->suboff) * MD_NBPWD,
+			    SEEK_SET);
 			/* write out remaining words */
 			while (sub->odd)
 				owbyte(0);
