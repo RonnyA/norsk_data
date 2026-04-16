@@ -129,6 +129,17 @@ p1_direc(struct direc *d)
 	case DOTLOCAL:
 		sp = (void *)readsym();
 		sp->flsdi &= ~SYM_GLOBAL;
+		/*
+		 * Record that `.local' was explicitly applied so a later
+		 * `.comm' sees the intent and routes to the local-BSS
+		 * path instead of emitting a global common (UNDF|EXT).
+		 * PCC emits the sequence `.local L535; .comm L535, N'
+		 * for compiler-internal temp storage; without this flag
+		 * the `.comm' would clobber `.local' and the linker
+		 * would merge conflicting sizes across files (size 1 in
+		 * machdep2 vs size 128 in sys_generic, same name).
+		 */
+		sp->flsdi |= SYM_LOCAL;
 		break;
 
 	case DOTFILE:
@@ -202,23 +213,41 @@ p1_direc(struct direc *d)
 		e = p1_rdexpr();
 		tmpwri(h->num);
 		tmpwri(h2->num);
-		if (d->type == IDN_SET) {
+		{
+		int dtype = d->type;  /* local copy; do not mutate table */
+		if (dtype == IDN_SET) {
 			sp = (void *)h2;
 			if (sp->sub != NULL)
 				error("symbol redefined");
 			sp->flsdi |= SYM_DEFINED;
 			sp->val = absval(expcopy(e));
-		} else if (d->type == IDN_COMM) {
-			/*
-			 * Common symbol: emit as N_UNDF|N_EXT with
-			 * value = size.  The linker merges duplicates
-			 * and allocates BSS for the largest instance.
-			 */
+		} else if (dtype == IDN_COMM) {
 			sp = (void *)h2;
-			n = absval(expcopy(e));
-			sp->flsdi |= SYM_GLOBAL | SYM_COMM;
-			sp->val = n;
-		} else if (d->type == IDN_LCOMM) {
+			if (sp->flsdi & SYM_LOCAL) {
+				/*
+				 * `.local X' preceded this `.comm X, N'.
+				 * Treat exactly like `.lcomm X, N' by
+				 * falling through to the IDN_LCOMM code
+				 * below.  Without this, PCC's
+				 * `.local X; .comm X, N' sequence would
+				 * still emit a global common (N_UNDF|N_EXT),
+				 * leaking a compiler-internal temp into the
+				 * linker's external namespace and causing
+				 * conflicting-size warnings across files.
+				 */
+				dtype = IDN_LCOMM;  /* re-route */
+			} else {
+				/*
+				 * Common symbol: emit as N_UNDF|N_EXT with
+				 * value = size.  The linker merges duplicates
+				 * and allocates BSS for the largest instance.
+				 */
+				n = absval(expcopy(e));
+				sp->flsdi |= SYM_GLOBAL | SYM_COMM;
+				sp->val = n;
+			}
+		}
+		if (dtype == IDN_LCOMM) {
 			struct seg *bseg;
 			struct subseg *bsub;
 
@@ -244,6 +273,7 @@ p1_direc(struct direc *d)
 			bsub->dot += n;
 			sp->flsdi &= ~SYM_GLOBAL;
 		}
+		}  /* close local dtype scope */
 		p1_wrexpr(e);
 		break;
 

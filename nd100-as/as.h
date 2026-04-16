@@ -132,8 +132,8 @@ struct symbol {
 	mdptr_t val;		/* symbol address, or 0 */
 	struct subseg *sub;	/* subseg this symbol belongs to, or NULL */
 	int flsdi;		/* Flags & preceding SDIs */
-#define	S_SETSDI(sp, s)	(sp->flsdi = ((s) << 5) | (sp->flsdi & 0x1f))
-#define	S_SDI(sp)	(sp->flsdi >> 5)
+#define	S_SETSDI(sp, s)	(sp->flsdi = ((s) << 6) | (sp->flsdi & 0x3f))
+#define	S_SDI(sp)	(sp->flsdi >> 6)
 };
 /* flags */
 #define	SYM_DEFINED	1
@@ -141,6 +141,10 @@ struct symbol {
 #define	SYM_STABS	4
 #define	SYM_COMM	8	/* .comm symbol (common/tentative) */
 #define	SYM_USED	16	/* referenced in an expression */
+#define	SYM_LOCAL	32	/* explicit `.local' -- overrides later `.comm'
+				 * so PCC sequences `.local X; .comm X, N'
+				 * emit a local BSS allocation instead of a
+				 * global N_UNDF|N_EXT common. */
 
 /*
  * Directive definitions.
