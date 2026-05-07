@@ -184,8 +184,11 @@ delay_reload(void)
 {
 	struct wp *wp, *owp;
 	char buf[ASBUFSZ];
+	int skipnum = lblnum++;
 
-	pback(" ; ");
+	sprintf(buf, "LA%d: ; ", skipnum);
+	pback(buf);
+
 	wpole = wp_reverse(wpole);
 	for (wp = wpole; wp != NULL; ) {
 		owp = wp;
@@ -194,6 +197,10 @@ delay_reload(void)
 		wp = wp->next;
 		free(owp);
 	}
+
+	sprintf(buf, " ; jmp LA%d ; ", skipnum);
+	pback(buf);
+
 	wpole = wlast = NULL;
 	delay_callme = delay_waiting = delay_first_dot = 0;
 }
