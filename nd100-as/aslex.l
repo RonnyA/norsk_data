@@ -26,6 +26,8 @@
  */
 
 #include <err.h>
+#include <string.h>
+#include <stdlib.h>
 
 #include "as.h"
 
@@ -34,6 +36,25 @@ int yyparse(void);
 void cvtdig(int radix);
 
 int lineno;
+
+/*
+ * .include "file" support.
+ * Single scan pass (pass 2 replays the temp file, not the source), so a
+ * simple lexer buffer stack is sufficient.  The buffer is stored as void*
+ * because YY_BUFFER_STATE is not defined until flex emits its declarations
+ * further down; the push/pop helpers (bottom of file) cast it back.
+ */
+#define AS_MAX_INCLUDE 16
+struct as_incstate {
+	void *buf;		/* saved YY_BUFFER_STATE of the includer */
+	char *fname;		/* saved cinfile of the includer */
+	int lineno;		/* saved lineno of the includer */
+	FILE *fp;		/* FILE we opened for the includee */
+};
+static struct as_incstate as_incstack[AS_MAX_INCLUDE];
+static int as_incdepth;
+static void do_include(char *directive_text);
+static int pop_include(void);
 %}
 
 B			[0-1]
@@ -45,6 +66,8 @@ MYID			"."?{L}({L}|{D})*
 %%
 
 [ \t]			{ ; }
+
+\.include[ \t]+\"[^\"\n]+\"	{ do_include(yytext); }
 
 {MYID}:			{	register char *ch = yytext;;
 				ch[yyleng-1] = 0; /* remove trailing ':' */
@@ -85,6 +108,8 @@ MYID			"."?{L}({L}|{D})*
 #.*$			{ ; }
 \/\/.*$			{ ; }
 
+<<EOF>>			{ if (!pop_include()) yyterminate(); }
+
 .			{ return yytext[0]; }
 
 %%
@@ -92,6 +117,117 @@ MYID			"."?{L}({L}|{D})*
 int
 yywrap(void)
 {
+	return 1;
+}
+
+/*
+ * Resolve an .include filename.  Try it verbatim first (absolute or
+ * relative to the current working directory), then relative to the
+ * directory of the file that issued the .include (so a .s can pull in a
+ * sibling .inc regardless of the build's cwd).  Returns an open FILE and
+ * writes the path actually used into *usedp (malloc'd), or NULL.
+ */
+static FILE *
+open_include(char *fname, char **usedp)
+{
+	FILE *fp;
+	char *dir, *slash, *path;
+	int dlen;
+
+	if ((fp = fopen(fname, "r")) != NULL) {
+		*usedp = strdup(fname);
+		return fp;
+	}
+	/* Relative to the includer's directory. */
+	if (cinfile != NULL && (slash = strrchr(cinfile, '/')) != NULL) {
+		dlen = slash - cinfile + 1;		/* keep the '/' */
+		path = malloc(dlen + strlen(fname) + 1);
+		if (path == NULL)
+			return NULL;
+		memcpy(path, cinfile, dlen);
+		strcpy(path + dlen, fname);
+		if ((fp = fopen(path, "r")) != NULL) {
+			*usedp = path;
+			return fp;
+		}
+		free(path);
+	}
+	(void)dir;
+	return NULL;
+}
+
+/*
+ * Handle a ".include \"file\"" line.  yytext holds the whole directive;
+ * extract the quoted filename, open it, and switch the scanner to it.
+ */
+static void
+do_include(char *directive_text)
+{
+	char *first, *last, *fname, *used;
+	FILE *fp;
+	int n;
+
+	first = strchr(directive_text, '"');
+	last = strrchr(directive_text, '"');
+	if (first == NULL || last == NULL || last <= first) {
+		error(".include: malformed filename");
+		return;
+	}
+	n = last - first - 1;
+	fname = malloc(n + 1);
+	if (fname == NULL) {
+		error(".include: out of memory");
+		return;
+	}
+	memcpy(fname, first + 1, n);
+	fname[n] = 0;
+
+	fp = open_include(fname, &used);
+	if (fp == NULL) {
+		error(".include: cannot open %s", fname);
+		free(fname);
+		return;
+	}
+	free(fname);
+	if (as_incdepth >= AS_MAX_INCLUDE) {
+		error(".include: nesting too deep");
+		fclose(fp);
+		free(used);
+		return;
+	}
+
+	as_incstack[as_incdepth].buf = (void *)YY_CURRENT_BUFFER;
+	as_incstack[as_incdepth].fname = cinfile;
+	as_incstack[as_incdepth].lineno = lineno;
+	as_incstack[as_incdepth].fp = fp;
+	as_incdepth++;
+
+	cinfile = used;			/* owned; freed on pop */
+	lineno = 0;
+	yy_switch_to_buffer(yy_create_buffer(fp, YY_BUF_SIZE));
+}
+
+/*
+ * At EOF: if we are inside an .include, restore the parent scanner state
+ * and keep going.  Returns 0 only when the outermost input is exhausted.
+ */
+static int
+pop_include(void)
+{
+	struct as_incstate *st;
+
+	if (as_incdepth == 0)
+		return 0;
+	as_incdepth--;
+	st = &as_incstack[as_incdepth];
+
+	yy_delete_buffer(YY_CURRENT_BUFFER);
+	fclose(st->fp);
+	free(cinfile);			/* the strdup/malloc'd include path */
+
+	cinfile = st->fname;
+	lineno = st->lineno;
+	yy_switch_to_buffer((YY_BUFFER_STATE)st->buf);
 	return 1;
 }
 

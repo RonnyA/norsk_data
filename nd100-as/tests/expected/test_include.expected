@@ -1,0 +1,64 @@
+======================================================
+======================================================
+
+=== HEADER ===
+  magic   = 0000407 (0x0107)
+  type    = object (relocatable)
+  a_text  =     7 words  (14 bytes)
+  a_data  =     0 words  (0 bytes)
+  a_bss   =     0 words  (0 bytes)
+  a_syms  =    20 words  (40 bytes, 5 symbols)
+  a_entry = 0000000 (0x0000)
+  a_zp    =     0 words
+  a_flag  =     0  (reloc present)
+
+=== MEMORY LAYOUT ===
+  TEXT:  0000000 - 0000006  (7 words)
+  DATA:  0000007 - 0000007  (0 words)
+
+=== FILE LAYOUT ===
+  header:          0x0000  (16 bytes)
+  text segment:    0x0010  (7 words, 14 bytes)
+  data segment:    0x001e  (0 words, 0 bytes)
+  text relocation: 0x001e  (7 words)
+  data relocation: 0x002c  (0 words)
+  symbol table:    0x002c  (5 symbols)
+  string table:    0x0054  (56 bytes)
+
+=== SYMBOL TABLE (5 symbols) ===
+  Idx   Value     Type      TypeName    Name
+  ---   -----     ----      --------    ----
+  0     0000054   0x0001   ABS         OVBASE_VPN
+  1     0000014   0x0001   ABS         OVSIZE
+  2     0174130   0x0001   ABS         OV_SHADOW0
+  3     0174160   0x0001   ABS         OV_SHADOW_END
+  4     0000000   0x0002   TEXT        _incmain
+
+=== RELOCATION INFORMATION ===
+  Text relocations (7 words):
+    [0000] rel=0177765  type=TEXT   8bit
+    [0005] rel=0000105  type=TEXT   8bit
+    Total: 2 relocated words
+  Data relocations (0 words):
+    (none)
+
+=== STRING TABLE (56 bytes) ===
+  [   4] "OVBASE_VPN"
+  [  15] "OVSIZE"
+  [  22] "OV_SHADOW0"
+  [  33] "OV_SHADOW_END"
+  [  47] "_incmain"
+
+=== SECTION DUMP ===
+  TEXT section: 7 words
+  _incmain:
+    000000  044006  4806  |H.|
+    000001  000054  002C  |.,|
+    000002  000014  000C  |..|
+    000003  174130  F858  |.X|
+    000004  174160  F870  |.p|
+    000005  124373  A8FB  |..|
+    000006  174130  F858  |.X|
+  DATA section: 0 words
+    (empty)
+
