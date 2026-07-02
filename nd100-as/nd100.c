@@ -261,6 +261,17 @@ p1_instr(struct insn *ir)
 	case A_EA:
 		if (ir->opcode == 0124000)
 			this_is_jmp = 1;
+		/*
+		 * MIN (0040000) increments a memory word and SKIPS the
+		 * next instruction when the result is zero -- like SKP
+		 * (A_SKP) and BSKP (A_BSKP).  It must be flagged as a skip
+		 * so the literal-pool flush does not dump pool words inline
+		 * after a following "jmp": the MIN-skip lands on them and
+		 * the CPU executes pool DATA as an instruction.  See
+		 * LITERAL-POOL-SKIP-BUG.md.
+		 */
+		if (ir->opcode == 0040000)
+			this_is_skip = 1;
 		w = eaopt();
 		if ((i = nextch()) == '[') {
 			delay_save(']');

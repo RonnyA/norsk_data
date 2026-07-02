@@ -106,10 +106,48 @@ After (correct): jmp skip ; LA0(oldest) ; ... ; LA19(newest) ; skip:
 
 ---
 
+## Fix 4: MIN before jmp dumps literal pool where the skip lands
+
+**Bug:** The delayed literal-pool flush dumps pending `[.word]` pool
+entries inline right after a `jmp` (treating the `jmp` as an
+unreachable barrier), suppressed only when the preceding instruction is
+a skip. `SKP` and `BSKP` were recognized as skips, but **`MIN` was
+not**. `MIN` (memory increment, skip next on zero) skips the following
+`jmp`, so the CPU lands on the inline pool words and executes literal
+DATA as an instruction. Latent -- harmless until a pool value happens
+to decode as a control-flow op (a wild jump). Surfaced as a bogus
+overlay/MMU page-fault loop in the ND-100 BSD kernel (`pte_clear`) only
+after a link-address change shifted the pool value.
+
+**Fix:** Flag `MIN` (opcode 0040000, class `A_EA`) as a skip in
+`p1_instr()`, mirroring the existing `jmp` detection. The pool is then
+deferred to a safe flush point (`delay_force_flush()`'s explicit
+jmp-over, or end-of-input) instead of being dumped where the skip
+lands. Removes the need for hand-written literal fences after
+`min ; jmp` loops. Full analysis: `LITERAL-POOL-SKIP-BUG.md`.
+
+The ND-100's three skip-generating instructions -- SKP, BSKP, MIN --
+are now all handled.
+
+### Files changed
+
+- `nd100.c` -- flag MIN as a skip in the `A_EA` case of `p1_instr()`
+
+### Verified
+
+- `tests/test_min_skip_pool.asm`: word after `jmp` in a `min ; jmp`
+  loop is real code, pool literal emitted at end of text
+- No regression in the existing suite (the 3 pre-existing failures --
+  `test_extern_addend`, `test_instr_delay`, `test_literal_distance` --
+  fail identically with and without this change)
+
+---
+
 ## Regression tests
 
 | Test file                    | What it validates                                |
 |------------------------------|--------------------------------------------------|
+| `test_min_skip_pool.asm`     | MIN before jmp does not dump pool where skip lands |
 | `test_comm_common.asm`       | .comm -> UNDF\|EXT; .lcomm -> BSS unchanged     |
 | `test_comm_globl.asm`        | .globl before .comm still produces common symbol |
 | `test_comm_bss_size.asm`     | .comm does NOT contribute to a_bss header        |
