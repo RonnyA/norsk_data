@@ -143,10 +143,45 @@ are now all handled.
 
 ---
 
+## Fix 5: forced pool flush inserted directly after a skip
+
+**Bug:** The distance-aware flush in `p1_instr()` (`delay_force_flush()`,
+fired when the oldest pending `[.word]` literal is 110 words back)
+checked only `this_was_skip` ("the previous instruction was a skip").
+When the instruction that reached the 110-word distance was itself a
+`SKP`, `BSKP` or `MIN`, the flush inserted `jmp LA_skip ; <pool> ;
+LA_skip:` directly after it. The inserted `jmp` became the skipped
+instruction: a taken skip landed on the first pool word and executed
+it as an instruction, and the instruction meant to be skipped ran on
+both paths. Depends on layout (only when a skip falls exactly on the
+threshold).
+
+**Fix:** Also require `!this_is_skip`. The flush then happens after the
+skipped instruction, 2 words later, still inside the 127-word range.
+
+### Files changed
+
+- `nd100.c` -- `!this_is_skip` added to the forced-flush condition
+
+### Verified
+
+- `tests/test_skip_forced_flush.asm`: SKP, BSKP and MIN each at the
+  110-word threshold; the word after each skip is the source
+  instruction, the pool jmp comes after the skipped instruction. The
+  old binary fails this test.
+- 36 of 39 pass; the 3 pre-existing failures (`test_extern_addend`,
+  `test_instr_delay`, `test_literal_distance`) give byte-identical
+  objects with the old and new binary
+- PCC suite (nd100-pcc `tests/nd100/run_tests.sh --level=run`):
+  859/859
+
+---
+
 ## Regression tests
 
 | Test file                    | What it validates                                |
 |------------------------------|--------------------------------------------------|
+| `test_skip_forced_flush.asm` | Forced pool flush never lands between a skip and the skipped insn |
 | `test_min_skip_pool.asm`     | MIN before jmp does not dump pool where skip lands |
 | `test_comm_common.asm`       | .comm -> UNDF\|EXT; .lcomm -> BSS unchanged     |
 | `test_comm_globl.asm`        | .globl before .comm still produces common symbol |

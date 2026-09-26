@@ -389,8 +389,12 @@ badid:			error("bad ident level");
 	 * reference is getting close to the 127-word EA range limit,
 	 * force a flush now by emitting a jmp over the pool data.
 	 * Use 110 as threshold to leave margin for the pool entries.
+	 * Not after a skip (this_is_skip): the inserted jmp would become
+	 * the skipped instruction and a taken skip would land on pool
+	 * data.  Not on the skipped instruction either (this_was_skip).
+	 * The flush then happens one instruction later.
 	 */
-	if (delay_waiting && !this_was_skip &&
+	if (delay_waiting && !this_is_skip && !this_was_skip &&
 	    (cdot - delay_first_dot) >= 110)
 		delay_force_flush();
 
