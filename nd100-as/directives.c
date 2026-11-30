@@ -149,11 +149,18 @@ p1_direc(struct direc *d)
 		 * This allows the symbol table to track which source file
 		 * generated the following code -- essential for multi-file
 		 * debugging with srcmap.
+		 *
+		 * The name is the high-level source (a compiler writes
+		 * .file "X.PLNC"); the line numbers in the stabs lines
+		 * that follow count lines of that source. cinfile and
+		 * lineno are not changed: they count lines of the file
+		 * being assembled, for error messages and the -am map
+		 * ("file:line -> address"). Setting lineno to 0 here made
+		 * every map line and error line after a .file too early
+		 * by the line number of the .file directive.
 		 */
 		tok_acpt(STRING);
 		c = strsave(yylval.str);
-		cinfile = c;
-		lineno = 0;
 		gflag_so_emitted = 0;	/* force new N_SO on next instruction */
 		/* Emit N_SO directly so it appears even without -ag */
 		sp = symstabs(c);
