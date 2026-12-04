@@ -177,7 +177,7 @@ static int
 shftarg(void)
 {
 	struct insn *ar;
-	int n, w = 0, negnum = 0;
+	int n, w = 0, shr = 0;
 	short val;
 
 	if ((n = tok_get()) == INSTR) {
@@ -190,7 +190,7 @@ shftarg(void)
 	if (n == INSTR) {
 		ar = (void *)yylval.hdr;
 		if (ar->class == A_SHFTR) {
-			negnum = 1;
+			shr = ar->opcode;	/* value of SHR, 000200 */
 			n = tok_get();
 		}
 	}
@@ -199,9 +199,23 @@ shftarg(void)
 	val = absval(p1_rdexpr());
 	if (val > 31 || val < -31)
 		error("shift count %d", val);
-	if (negnum)
-		val = -val;
-	w |= (val & 077);
+	if (shr) {
+		/*
+		 * "SHR n": the count is taken off the value of SHR, the way
+		 * ND's own assemblers do it (ND-100 Reference Manual
+		 * ND-06.014.02, page 240: "SHR 000200 Shift right; gives
+		 * negative shift counter").  "sha shr 3" is 154400 + 000175.
+		 * Bits 5-0 hold the count as a negative number, bit 6 comes
+		 * out set.  The CPU does not look at bit 6 (page 147), so
+		 * the shift is the same as with the plain six-bit count
+		 * that "sha -3" gives below, but the word is the one ND's
+		 * own assemblers and compilers write.
+		 * The mask keeps the result under the bit of SHR itself, so
+		 * that "shr 0" cannot run into the register field (bits 8-7).
+		 */
+		w |= (shr - val) & (shr - 1);
+	} else
+		w |= (val & 077);
 	return w;
 }
 
@@ -567,7 +581,7 @@ relwrd(struct reloc *r)
 {
 	int rv = r->rtype;
 
-	if (r->sp && (rv & REL_UNDEXT)) {
+	if (r->sp && (rv & RELMSK) == REL_UNDEXT) {
 		int idx = r->sp->hhdr.num - SYMBASE;
 		if (sym_remap)
 			idx = sym_remap[idx];

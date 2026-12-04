@@ -36,8 +36,8 @@
 
 === RELOCATION INFORMATION ===
   Text relocations (7 words):
-    [0000] rel=0177765  type=TEXT   8bit
-    [0005] rel=0000105  type=TEXT   8bit
+    [0000] rel=0000005  type=TEXT   8bit
+    [0005] rel=0000005  type=TEXT   8bit
     Total: 2 relocated words
   Data relocations (0 words):
     (none)

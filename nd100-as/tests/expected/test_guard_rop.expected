@@ -1,0 +1,62 @@
+======================================================
+======================================================
+
+=== HEADER ===
+  magic   = 0000407 (0x0107)
+  type    = executable
+  a_text  =    18 words  (36 bytes)
+  a_data  =     0 words  (0 bytes)
+  a_bss   =     0 words  (0 bytes)
+  a_syms  =     0 words  (0 bytes, 0 symbols)
+  a_entry = 0000000 (0x0000)
+  a_zp    =     0 words
+  a_flag  =     0  (reloc present)
+
+=== MEMORY LAYOUT ===
+  TEXT:  0000000 - 0000021  (18 words)
+  DATA:  0000022 - 0000022  (0 words)
+
+=== FILE LAYOUT ===
+  header:          0x0000  (16 bytes)
+  text segment:    0x0010  (18 words, 36 bytes)
+  data segment:    0x0034  (0 words, 0 bytes)
+  text relocation: 0x0034  (18 words)
+  data relocation: 0x0058  (0 words)
+  symbol table:    0x0058  (0 symbols)
+  string table:    0x0058  (0 bytes)
+
+=== SYMBOL TABLE (0 symbols) ===
+  (none)
+
+=== RELOCATION INFORMATION ===
+  Text relocations (18 words):
+    (no relocatable words)
+  Data relocations (0 words):
+    (none)
+
+=== STRING TABLE (0 bytes) ===
+  (empty)
+
+=== SECTION DUMP ===
+  TEXT section: 18 words
+    000000  146355  CCED  |..|
+    000001  146457  CD2F  |./|
+    000002  147055  CE2D  |.-|
+    000003  146755  CDED  |..|
+    000004  147355  CEED  |..|
+    000005  147211  CE89  |..|
+    000006  144151  C869  |.i|
+    000007  144256  C8AE  |..|
+    000010  144676  C9BE  |..|
+    000011  145134  CA5C  |.\|
+    000012  145721  CBD1  |..|
+    000013  146507  CD47  |.G|
+    000014  146303  CCC3  |..|
+    000015  146402  CD02  |..|
+    000016  146204  CC84  |..|
+    000017  146663  CDB3  |..|
+    000020  140650  C1A8  |..|
+    000021  146142  CC62  |.b|
+  DATA section: 0 words
+    (empty)
+

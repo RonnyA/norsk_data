@@ -170,6 +170,28 @@ symlookup(char *s, int type)
 	return &sp->hhdr;
 }
 
+/*
+ * Look up a symbol whose name was written in double quotes: "5INIT".
+ * The quotes are already taken off.  A quoted name is always a symbol,
+ * never an instruction or a directive, so "lda" in quotes is a symbol
+ * with that name.  The name goes into the object file as it stands,
+ * without the quotes.
+ * A backslash is refused: a name has no escapes, and a text with one
+ * is a string that ended up where a name was expected.
+ */
+struct hshhdr *
+symquoted(char *s)
+{
+	char *c;
+
+	if (*s == 0)
+		error("empty symbol name");
+	for (c = s; *c; c++)
+		if (*c == '\\')
+			error("bad symbol name \"%s\"", s);
+	return symlookup(s, SYM_ID);
+}
+
 static struct symbol *
 next_symbol()
 {

@@ -93,11 +93,18 @@
 # rexo	HARD	0145000	ROP
 # rora	HARD	0145400	ROP
 ## ROP arguments
+##	ND-100 Reference Manual ND-06.014.02, 3.2.2.3.1 (page 152): the
+##	register operation word has, from the top, RAD bit 10, C bit 9
+##	(ADC), I bit 8 (AD1), CM1 bit 7, CLD bit 6, source bits 5-3,
+##	destination bits 2-0.  Page 154: CM2 is "CM1 AD1", two's
+##	complement, so it is 000200 + 000400 = 000600 (the mnemonic table
+##	on page 246 says 000600 too).  It was 0001200 here, which is
+##	CM1 ADC: "copy cm2 sa da" came out as 147355 and not 146755.
 # ad1	HARD	0000400	ROPARG
 # adc	HARD	0001000	ROPARG
 # cld	HARD	0000100	ROPARG
 # cm1	HARD	0000200	ROPARG
-# cm2	HARD	0001200	ROPARG
+# cm2	HARD	0000600	ROPARG
 ## ROP registers
 # sd	HARD	0000010	ROPSREG
 # sp	HARD	0000020	ROPSREG
@@ -131,7 +138,16 @@
 # rot	HARD	0001000	SHFTARG
 # zin	HARD	0002000	SHFTARG
 # lin	HARD	0003000	SHFTARG
-# shr	HARD	0000000	SHFTR
+##	SHR is 000200 in the manual's mnemonic tables (ND-06.014.02 page
+##	240 "SHR 000200 Shift right; gives negative shift counter", and
+##	page 247).  ND's assemblers take the count off that value, so
+##	"sad shr 16" is 154600 + (000200 - 020) = 154760.  The count
+##	itself is bits 5-0 and the CPU does not look at bit 6 (page 147:
+##	"Note that bit 6 in the instruction is ignored"), so the word
+##	shifts the same as 154660, but it is the word ND's own
+##	assemblers and compilers write.  The value was 0000000 here.
+##	See shftarg() in nd100.c.
+# shr	HARD	0000200	SHFTR
 ## Float conv
 # nlz	HARD	0151400	FCONV
 # dnz	HARD	0152000	FCONV

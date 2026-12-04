@@ -33,10 +33,10 @@
 
 === RELOCATION INFORMATION ===
   Text relocations (11 words):
-    [0000] rel=0177765  type=TEXT   8bit
-    [0002] rel=0177765  type=TEXT   8bit
-    [0005] rel=0177765  type=TEXT   8bit
-    [0006] rel=0177765  type=TEXT   8bit
+    [0000] rel=0000005  type=TEXT   8bit
+    [0002] rel=0000005  type=TEXT   8bit
+    [0005] rel=0000005  type=TEXT   8bit
+    [0006] rel=0000005  type=TEXT   8bit
     [0012] rel=0000034  type=UNDEXT  sym=1 (_helper)
     Total: 5 relocated words
   Data relocations (0 words):

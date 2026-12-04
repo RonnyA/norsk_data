@@ -1,0 +1,63 @@
+======================================================
+======================================================
+
+=== HEADER ===
+  magic   = 0000407 (0x0107)
+  type    = executable
+  a_text  =    19 words  (38 bytes)
+  a_data  =     0 words  (0 bytes)
+  a_bss   =     0 words  (0 bytes)
+  a_syms  =     0 words  (0 bytes, 0 symbols)
+  a_entry = 0000000 (0x0000)
+  a_zp    =     0 words
+  a_flag  =     0  (reloc present)
+
+=== MEMORY LAYOUT ===
+  TEXT:  0000000 - 0000022  (19 words)
+  DATA:  0000023 - 0000023  (0 words)
+
+=== FILE LAYOUT ===
+  header:          0x0000  (16 bytes)
+  text segment:    0x0010  (19 words, 38 bytes)
+  data segment:    0x0036  (0 words, 0 bytes)
+  text relocation: 0x0036  (19 words)
+  data relocation: 0x005c  (0 words)
+  symbol table:    0x005c  (0 symbols)
+  string table:    0x005c  (0 bytes)
+
+=== SYMBOL TABLE (0 symbols) ===
+  (none)
+
+=== RELOCATION INFORMATION ===
+  Text relocations (19 words):
+    (no relocatable words)
+  Data relocations (0 words):
+    (none)
+
+=== STRING TABLE (0 bytes) ===
+  (empty)
+
+=== SECTION DUMP ===
+  TEXT section: 19 words
+    000000  154000  D800  |..|
+    000001  154001  D801  |..|
+    000002  154037  D81F  |..|
+    000003  154237  D89F  |..|
+    000004  154437  D91F  |..|
+    000005  154637  D99F  |..|
+    000006  155037  DA1F  |..|
+    000007  156237  DC9F  |..|
+    000010  157437  DF1F  |..|
+    000011  155620  DB90  |..|
+    000012  154477  D93F  |.?|
+    000013  154441  D921  |.!|
+    000014  154041  D821  |.!|
+    000015  155241  DAA1  |..|
+    000016  156641  DDA1  |..|
+    000017  157677  DFBF  |..|
+    000020  156400  DD00  |..|
+    000021  154437  D91F  |..|
+    000022  154437  D91F  |..|
+  DATA section: 0 words
+    (empty)
+

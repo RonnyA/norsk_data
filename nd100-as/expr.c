@@ -178,6 +178,10 @@ termops(void)
 		e->e_val = n;
 		break;
 
+	case STRING:	/* a quoted symbol name: "5INIT" */
+		yylval.hdr = symquoted(yylval.str);
+		t = IDENT;
+		/* FALLTHROUGH */
 	case IDENT:
 		sp = (void *)yylval.hdr;
 		sp->flsdi |= SYM_USED;
@@ -186,7 +190,7 @@ termops(void)
 		e->e_sym = sp;
 		break;
 
-	case '(': 
+	case '(':
 		e = p1_rdexpr();
 		if (ctok == ')') {
 			shft();	/* p1_rdexpr() pushes back last token */

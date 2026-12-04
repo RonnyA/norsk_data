@@ -1,0 +1,67 @@
+======================================================
+======================================================
+
+=== HEADER ===
+  magic   = 0000407 (0x0107)
+  type    = executable
+  a_text  =    23 words  (46 bytes)
+  a_data  =     0 words  (0 bytes)
+  a_bss   =     0 words  (0 bytes)
+  a_syms  =     0 words  (0 bytes, 0 symbols)
+  a_entry = 0000000 (0x0000)
+  a_zp    =     0 words
+  a_flag  =     0  (reloc present)
+
+=== MEMORY LAYOUT ===
+  TEXT:  0000000 - 0000026  (23 words)
+  DATA:  0000027 - 0000027  (0 words)
+
+=== FILE LAYOUT ===
+  header:          0x0000  (16 bytes)
+  text segment:    0x0010  (23 words, 46 bytes)
+  data segment:    0x003e  (0 words, 0 bytes)
+  text relocation: 0x003e  (23 words)
+  data relocation: 0x006c  (0 words)
+  symbol table:    0x006c  (0 symbols)
+  string table:    0x006c  (0 bytes)
+
+=== SYMBOL TABLE (0 symbols) ===
+  (none)
+
+=== RELOCATION INFORMATION ===
+  Text relocations (23 words):
+    (no relocatable words)
+  Data relocations (0 words):
+    (none)
+
+=== STRING TABLE (0 bytes) ===
+  (empty)
+
+=== SECTION DUMP ===
+  TEXT section: 23 words
+    000000  154760  D9F0  |..|
+    000001  154575  D97D  |.}|
+    000002  156376  DCFE  |..|
+    000003  154177  D87F  |..|
+    000004  154377  D8FF  |..|
+    000005  154577  D97F  |..|
+    000006  154777  D9FF  |..|
+    000007  154141  D861  |.a|
+    000010  154341  D8E1  |..|
+    000011  154541  D961  |.a|
+    000012  154741  D9E1  |..|
+    000013  154561  D971  |.q|
+    000014  154557  D96F  |.o|
+    000015  155174  DA7C  |.||
+    000016  155541  DB61  |.a|
+    000017  156171  DC79  |.y|
+    000020  156570  DD78  |.x|
+    000021  156766  DDF6  |..|
+    000022  156777  DDFF  |..|
+    000023  157177  DE7F  |..|
+    000024  157777  DFFF  |..|
+    000025  154400  D900  |..|
+    000026  154560  D970  |.p|
+  DATA section: 0 words
+    (empty)
+

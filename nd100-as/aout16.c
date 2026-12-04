@@ -86,6 +86,7 @@
 #define	N_BSS		0x4
 #define	N_ZREL		0x5
 #define	N_EXT		0x20
+#define	N_MAIN		0x2a	/* stabs: name of main routine; see .entry */
 
 static long upsuboff(struct subseg *sub, int segoff, long fpos);
 static int is_local_label(struct symbol *sp);
@@ -129,7 +130,7 @@ void
 aoutsetup()
 {
 	long fpos;
-	int i, segoff, ocdot;
+	int i, segoff, ocdot, entry;
 
 	tseg = getseg(SEG_TEXT);
 	dseg = getseg(SEG_DATA);
@@ -187,20 +188,12 @@ aoutsetup()
 		segoff += seg->size;
 	}
 
-	/* create the a.out header.  All sizes are known by now */
-	fseek(ofd, 0, SEEK_SET);
-	ocdot = cdot;
-	ow2byte(A_MAGIC1);
-	ow2byte(tseg->size);
-	ow2byte(dseg->size);
-	ow2byte(getseg(SEG_BSS)->size);
-	ow2byte(nsyms_out * AOUTSYMSZ/MD_NBPWD);
-	ow2byte(0);
-	ow2byte(ZSEGSZ);
-	ow2byte(0);
-	cdot = ocdot;
-
-	/* update symbol offsets as well */
+	/*
+	 * Update symbol offsets as well.
+	 * This is done before the header is written, because the header
+	 * holds the final address of the .entry symbol.  The loop does
+	 * not touch the output file.
+	 */
 	for (i = 0; i < nextsym; i++) {
 		struct symbol *sp = SYMGET(i);
 		if (sp->sub == NULL)
@@ -215,6 +208,45 @@ aoutsetup()
 		if (sp->sub->segnum == SEG_BSS)
 			sp->val += dseg->size;
 	}
+
+	/*
+	 * The start address, if a ".entry name" line gave one.
+	 * It lands in two places:
+	 *  - the header word a_entry (bytes 10-11 of the file): the address
+	 *    of the symbol, counted in words like every symbol value in
+	 *    this file (text starts at 0, data follows text);
+	 *  - one symbol table entry of type N_MAIN (2AH, "name of main
+	 *    routine" in the stabs format) with the name of the symbol and
+	 *    the same address as its value.
+	 * The header alone cannot tell "start at address 0" from "no start
+	 * address given", and it has no name; a reader that needs either
+	 * (ND's object format has a "main entry" group that holds the name)
+	 * looks for the N_MAIN entry.  Without .entry a_entry is 0 and there
+	 * is no N_MAIN entry, as before.
+	 */
+	entry = 0;
+	if (entry_sym != NULL) {
+		if ((entry_sym->flsdi & SYM_DEFINED) == 0) {
+			lineno = entry_lineno;	/* name the line of .entry */
+			error(".entry: symbol '%s' is not defined in this file",
+			    entry_sym->hname);
+		}
+		entry = entry_sym->val;
+		aoutstabs(entry_stab, N_MAIN, 0, 0, entry);
+	}
+
+	/* create the a.out header.  All sizes are known by now */
+	fseek(ofd, 0, SEEK_SET);
+	ocdot = cdot;
+	ow2byte(A_MAGIC1);
+	ow2byte(tseg->size);
+	ow2byte(dseg->size);
+	ow2byte(getseg(SEG_BSS)->size);
+	ow2byte(nsyms_out * AOUTSYMSZ/MD_NBPWD);
+	ow2byte(entry);
+	ow2byte(ZSEGSZ);
+	ow2byte(0);
+	cdot = ocdot;
 }
 
 long

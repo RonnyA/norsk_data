@@ -335,6 +335,7 @@ char *strsave(char *);
 char *symname(int);
 void serror(char *, int);
 struct symbol *symstabs(char *s);
+struct hshhdr *symquoted(char *s);	/* a name written in quotes */
 
 /* segments.c */
 extern int segcnt;
@@ -372,6 +373,9 @@ int md_gettok(int ch);
 /* directives.c */
 void p1_direc(struct direc *h);
 void p2_direc(struct direc *h);
+extern struct symbol *entry_sym;	/* symbol named by .entry, or NULL */
+extern struct symbol *entry_stab;	/* its N_MAIN symbol table entry */
+extern int entry_lineno;		/* line of the .entry directive */
 
 void dotfill(int rep, int size, int fill);
 void dotorg(int fill);

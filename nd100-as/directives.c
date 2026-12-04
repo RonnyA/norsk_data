@@ -40,7 +40,15 @@ static void incdot(int type);
 
 /* classes of directives */
 enum { DOTTDB, DOTBWLQ, DOTIDN, DOTGLOBL, DOTLOCAL, DOTFILL, DOTEE,
-	DOTALIGN, DOTASCII, DOTSTABS, DOTFILE };
+	DOTALIGN, DOTASCII, DOTSTABS, DOTFILE, DOTENTRY };
+
+/*
+ * ".entry name": the symbol that is the start address of the program,
+ * and the symbol table entry that carries its name.  Both are filled
+ * in by aoutsetup() (aout16.c), which knows the final address.
+ */
+struct symbol *entry_sym, *entry_stab;
+int entry_lineno;	/* line of the .entry directive, for error messages */
 
 /* dir-specific defines */ 
 #define IDN_COMM	0
@@ -84,6 +92,8 @@ struct direc direc[] = {
 	{ HDRNAM(".stabd"), DOTSTABS, STAB_D },
 
 	{ HDRNAM(".file"), DOTFILE, 0 },
+
+	{ HDRNAM(".entry"), DOTENTRY, 0 },
 };
 int ndirec = sizeof(direc) / sizeof(direc[0]);
 
@@ -167,6 +177,30 @@ p1_direc(struct direc *d)
 		aoutstabs(sp, 0x64, 0, 0, cdot);	/* N_SO */
 		sp->sub = cursub;
 		gflag_so_emitted = 1;
+		break;
+
+	case DOTENTRY:
+		/*
+		 * .entry name
+		 * Says which symbol is the start address of the program.
+		 * The symbol must get its value in this file; it may be
+		 * defined before or after this line.  Nothing is written
+		 * to the temp file: the address is not known before the
+		 * whole file is read, so aoutsetup() puts it in the
+		 * header (a_entry) and in a symbol table entry of type
+		 * N_MAIN that holds the name.  The place of that entry in
+		 * the symbol table is taken here, where the line stands.
+		 * The directive does not make the symbol global; use
+		 * .globl for that.
+		 */
+		if (entry_sym != NULL) {
+			error(".entry given twice");
+			(void)readsym();
+			break;
+		}
+		entry_sym = (void *)readsym();
+		entry_stab = symstabs(entry_sym->hname);
+		entry_lineno = lineno;
 		break;
 
 	case DOTSTABS:
@@ -423,6 +457,8 @@ readsym(void)
 
 	if ((t = tok_get()) == DIREC || t == INSTR)
 		hh = symlookup(yylval.hdr->name, SYM_ID);
+	else if (t == STRING)	/* a quoted name: "5INIT" */
+		hh = symquoted(yylval.str);
 	else
 		hh = yylval.hdr;
 	return hh;

@@ -1,0 +1,100 @@
+======================================================
+======================================================
+
+=== HEADER ===
+  magic   = 0000407 (0x0107)
+  type    = object (has unresolved externals)
+  a_text  =    18 words  (36 bytes)
+  a_data  =     1 words  (2 bytes)
+  a_bss   =     0 words  (0 bytes)
+  a_syms  =    40 words  (80 bytes, 10 symbols)
+  a_entry = 0000000 (0x0000)
+  a_zp    =     0 words
+  a_flag  =     0  (reloc present)
+
+=== MEMORY LAYOUT ===
+  TEXT:  0000000 - 0000021  (18 words)
+  DATA:  0000022 - 0000022  (1 words)
+
+=== FILE LAYOUT ===
+  header:          0x0000  (16 bytes)
+  text segment:    0x0010  (18 words, 36 bytes)
+  data segment:    0x0034  (1 words, 2 bytes)
+  text relocation: 0x0036  (18 words)
+  data relocation: 0x005a  (1 words)
+  symbol table:    0x005c  (10 symbols)
+  string table:    0x00ac  (54 bytes)
+
+=== SYMBOL TABLE (10 symbols) ===
+  Idx   Value     Type      TypeName    Name
+  ---   -----     ----      --------    ----
+  0     0000000   0x0022   TEXT|EXT    5ENTR
+  1     0000006   0x0002   TEXT        ptr
+  2     0000007   0x0001   ABS         9K
+  3     0000017   0x0002   TEXT        7END
+  4     0000000   0x0020   UNDF|EXT    5LEAV
+  5     0000000   0x0020   UNDF|EXT    5INIT
+  6     0000004   0x0020   UNDF|EXT    7BUF
+  7     0000014   0x0002   TEXT        lda
+  8     0000015   0x0002   TEXT        plain
+  9     0000022   0x0003   DATA        3DAT
+
+=== RELOCATION INFORMATION ===
+  Text relocations (18 words):
+    [0000] rel=0000005  type=TEXT   8bit
+    [0001] rel=0000005  type=TEXT   8bit
+    [0003] rel=0000005  type=TEXT   8bit
+    [0004] rel=0000005  type=TEXT   8bit
+    [0005] rel=0000114  type=UNDEXT  sym=4 (5LEAV)
+    [0006] rel=0000134  type=UNDEXT  sym=5 (5INIT)
+    [0007] rel=0000004  type=TEXT  
+    [0010] rel=0000134  type=UNDEXT  sym=5 (5INIT)
+    [0014] rel=0000004  type=TEXT  
+    [0015] rel=0000004  type=TEXT  
+    [0016] rel=0000004  type=TEXT  
+    Total: 11 relocated words
+  Data relocations (1 words):
+    [0000] rel=0000006  type=DATA  
+    Total: 1 relocated words
+
+=== STRING TABLE (54 bytes) ===
+  [   4] "5ENTR"
+  [  10] "ptr"
+  [  14] "9K"
+  [  17] "7END"
+  [  22] "5LEAV"
+  [  28] "5INIT"
+  [  34] "7BUF"
+  [  39] "lda"
+  [  43] "plain"
+  [  49] "3DAT"
+
+=== SECTION DUMP ===
+  TEXT section: 18 words
+  5ENTR:
+    000000  135006  BA06  |..|
+    000001  135004  BA04  |..|
+    000002  170407  F107  |..|
+    000003  044375  48FD  |H.|
+    000004  124013  A80B  |..|
+    000005  000000  0000  |..|
+  ptr:
+    000006  000000  0000  |..|
+    000007  000000  0000  |..|
+    000010  000002  0002  |..|
+    000011  000005  0005  |..|
+    000012  000005  0005  |..|
+    000013  000005  0005  |..|
+  lda:
+    000014  000014  000C  |..|
+  plain:
+    000015  000015  000D  |..|
+    000016  000015  000D  |..|
+  7END:
+    000017  032511  3549  |5I|
+    000020  047111  4E49  |NI|
+    000021  052000  5400  |T.|
+  DATA section: 1 words
+  3DAT:
+    000022  000022  0012  |..|
+

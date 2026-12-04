@@ -7,7 +7,7 @@
   a_text  =   117 words  (234 bytes)
   a_data  =     0 words  (0 bytes)
   a_bss   =     0 words  (0 bytes)
-  a_syms  =    24 words  (48 bytes, 6 symbols)
+  a_syms  =     8 words  (16 bytes, 2 symbols)
   a_entry = 0000000 (0x0000)
   a_zp    =     0 words
   a_flag  =     0  (reloc present)
@@ -22,37 +22,29 @@
   data segment:    0x00fa  (0 words, 0 bytes)
   text relocation: 0x00fa  (117 words)
   data relocation: 0x01e4  (0 words)
-  symbol table:    0x01e4  (6 symbols)
-  string table:    0x0214  (32 bytes)
+  symbol table:    0x01e4  (2 symbols)
+  string table:    0x01f4  (16 bytes)
 
-=== SYMBOL TABLE (6 symbols) ===
+=== SYMBOL TABLE (2 symbols) ===
   Idx   Value     Type      TypeName    Name
   ---   -----     ----      --------    ----
   0     0000000   0x0022   TEXT|EXT    _main
-  1     0000157   0x0002   TEXT        LA0
-  2     0000160   0x0002   TEXT        LA1
-  3     0000161   0x0002   TEXT        LA2
-  4     0000164   0x0002   TEXT        LA3
-  5     0000000   0x0020   UNDF|EXT    _exit
+  1     0000000   0x0020   UNDF|EXT    _exit
 
 === RELOCATION INFORMATION ===
   Text relocations (117 words):
-    [0000] rel=0000025  type=TEXT   8bit
-    [0063] rel=0000045  type=TEXT   8bit
-    [0156] rel=0000065  type=TEXT   8bit
-    [0163] rel=0000105  type=TEXT   8bit
-    [0164] rel=0000134  type=UNDEXT  sym=5 (_exit)
+    [0000] rel=0000005  type=TEXT   8bit
+    [0063] rel=0000005  type=TEXT   8bit
+    [0156] rel=0000005  type=TEXT   8bit
+    [0163] rel=0000005  type=TEXT   8bit
+    [0164] rel=0000034  type=UNDEXT  sym=1 (_exit)
     Total: 5 relocated words
   Data relocations (0 words):
     (none)
 
-=== STRING TABLE (32 bytes) ===
+=== STRING TABLE (16 bytes) ===
   [   4] "_main"
-  [  10] "LA0"
-  [  14] "LA1"
-  [  18] "LA2"
-  [  22] "LA3"
-  [  26] "_exit"
+  [  10] "_exit"
 
 === SECTION DUMP ===
   TEXT section: 117 words
@@ -168,15 +160,11 @@
     000154  146405  CD05  |..|
     000155  146405  CD05  |..|
     000156  124003  A803  |..|
-  LA0:
     000157  012345  14E5  |..|
-  LA1:
     000160  054321  58D1  |X.|
-  LA2:
     000161  146405  CD05  |..|
     000162  146405  CD05  |..|
     000163  125001  AA01  |..|
-  LA3:
     000164  000000  0000  |..|
   DATA section: 0 words
     (empty)

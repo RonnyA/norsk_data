@@ -7,7 +7,7 @@
   a_text  =     5 words  (10 bytes)
   a_data  =     0 words  (0 bytes)
   a_bss   =     0 words  (0 bytes)
-  a_syms  =    16 words  (32 bytes, 4 symbols)
+  a_syms  =     8 words  (16 bytes, 2 symbols)
   a_entry = 0000000 (0x0000)
   a_zp    =     0 words
   a_flag  =     0  (reloc present)
@@ -22,43 +22,37 @@
   data segment:    0x001a  (0 words, 0 bytes)
   text relocation: 0x001a  (5 words)
   data relocation: 0x0024  (0 words)
-  symbol table:    0x0024  (4 symbols)
-  string table:    0x0044  (20 bytes)
+  symbol table:    0x0024  (2 symbols)
+  string table:    0x0034  (12 bytes)
 
-=== SYMBOL TABLE (4 symbols) ===
+=== SYMBOL TABLE (2 symbols) ===
   Idx   Value     Type      TypeName    Name
   ---   -----     ----      --------    ----
   0     0000000   0x0002   TEXT        foo
-  1     0000001   0x0002   TEXT        LA0
-  2     0000004   0x0002   TEXT        LA1
-  3     0000003   0x0002   TEXT        bar
+  1     0000003   0x0002   TEXT        bar
 
 === RELOCATION INFORMATION ===
   Text relocations (5 words):
-    [0000] rel=0000025  type=TEXT   8bit
+    [0000] rel=0000005  type=TEXT   8bit
     [0001] rel=0000004  type=TEXT  
-    [0002] rel=0000045  type=TEXT   8bit
-    [0004] rel=0000064  type=TEXT  
+    [0002] rel=0000005  type=TEXT   8bit
+    [0004] rel=0000004  type=TEXT  
     Total: 4 relocated words
   Data relocations (0 words):
     (none)
 
-=== STRING TABLE (20 bytes) ===
+=== STRING TABLE (12 bytes) ===
   [   4] "foo"
-  [   8] "LA0"
-  [  12] "LA1"
-  [  16] "bar"
+  [   8] "bar"
 
 === SECTION DUMP ===
   TEXT section: 5 words
   foo:
     000000  125001  AA01  |..|
-  LA0:
     000001  000000  0000  |..|
     000002  135002  BA02  |..|
   bar:
     000003  140200  C080  |..|
-  LA1:
     000004  000003  0003  |..|
   DATA section: 0 words
     (empty)

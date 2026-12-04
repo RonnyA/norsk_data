@@ -62,6 +62,7 @@ H			[a-fA-F0-9]
 L			[a-zA-Z_]
 D			[0-9]
 MYID			"."?{L}({L}|{D})*
+QID			\"[^\"\\\n]+\"
 
 %%
 
@@ -83,6 +84,21 @@ MYID			"."?{L}({L}|{D})*
 				    h->num >= INSNBASE ? INSTR : DIREC;
 				yylval.hdr = h;
 				return n;
+			}
+
+{QID}:			{	/*
+				 * A label with a quoted name: "5INIT":
+				 * This is how a name is written that MYID
+				 * cannot take, such as the names of ND's
+				 * runtime library, which start with a digit.
+				 * Where a name is used (an expression, .globl,
+				 * .entry and so on) the quoted name comes in
+				 * as a STRING and symquoted() looks it up.
+				 */
+				register char *ch = &yytext[1];
+				ch[yyleng-3] = 0; /* remove trailing '":' */
+				yylval.hdr = symquoted(ch);
+				return LABEL;
 			}
 
 \"(\\.|[^\\"])*\"	{

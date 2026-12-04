@@ -32,13 +32,13 @@
 
 === RELOCATION INFORMATION ===
   Text relocations (343 words):
-    [0000] rel=0177765  type=TEXT   8bit
-    [0160] rel=0177765  type=TEXT   8bit
-    [0162] rel=0177765  type=TEXT   8bit
-    [0342] rel=0177765  type=TEXT   8bit
-    [0344] rel=0177765  type=TEXT   8bit
-    [0521] rel=0177765  type=TEXT   8bit
-    [0524] rel=0177765  type=TEXT   8bit
+    [0000] rel=0000005  type=TEXT   8bit
+    [0160] rel=0000005  type=TEXT   8bit
+    [0162] rel=0000005  type=TEXT   8bit
+    [0342] rel=0000005  type=TEXT   8bit
+    [0344] rel=0000005  type=TEXT   8bit
+    [0521] rel=0000005  type=TEXT   8bit
+    [0524] rel=0000005  type=TEXT   8bit
     Total: 7 relocated words
   Data relocations (0 words):
     (none)

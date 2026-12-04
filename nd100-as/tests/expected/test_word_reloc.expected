@@ -34,7 +34,7 @@
 === RELOCATION INFORMATION ===
   Text relocations (5 words):
     [0002] rel=0000004  type=TEXT  
-    [0003] rel=0000024  type=TEXT  
+    [0003] rel=0000004  type=TEXT  
     [0004] rel=0000004  type=TEXT  
     Total: 3 relocated words
   Data relocations (0 words):
