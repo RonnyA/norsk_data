@@ -329,10 +329,12 @@ Every value in `nd100-instr.awk` was compared with the mnemonic table of
 the ND-100 Reference Manual (ND-06.014.02, pages 246-247). Besides `shr`
 and `cm2`, one more value is not the manual's:
 
-- **`banc` is 0177200 in the table; the manual says BANC is 177000**
-  (page 240 and page 246; BAND is 177200). As it stands `banc` gives the
-  same word as `band`. Left as it is here, because it was not part of
-  this change; it needs its own fix and test.
+- **`banc` was 0177200 in the table; the manual says BANC is 177000**
+  (page 240 and page 246; BAND is 177200), so `banc` gave the same word
+  as `band`. Fixed later: the real MAC assembler writes `BANC 5` as
+  177005 and `BAND 5` as 177205 (run under SINTRAN on nd100x,
+  2026-12-11), so the table now has 0177000. Test:
+  `tests/test_instr_bop.asm`.
 
 Also seen: the shift count is limited to 31 both ways, and the manual
 (page 147) allows 32 right shifts. Not changed.
